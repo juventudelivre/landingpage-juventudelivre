@@ -3,31 +3,55 @@
    COMPONENTE INTERATIVO: NOSSA PRESENÇA (MAPA DO BRASIL)
    Desenvolvido com design system premium: OLED Black + Gold
    ========================================================================== */
+import {
+  DEFAULT_LANDING_CONTENT,
+  type LandingPresenceConfig,
+} from "../data/landingDefaults";
+
+interface Props {
+  config?: LandingPresenceConfig;
+}
+
+const { config = DEFAULT_LANDING_CONTENT.presence } = Astro.props;
+const initialStatesJson = JSON.stringify(config.states);
 ---
 
 <section
   class="presence-section py-24 relative border-t border-border overflow-hidden"
   id="presenca"
+  data-cms-section="presence"
 >
   <div class="section-container relative z-10">
-    <div class="reveal mb-12 flex flex-col items-start pointer-events-none" data-reveal>
+    <div class="reveal mb-12 flex flex-col items-start" data-reveal>
       <span
         class="font-body text-xs md:text-sm text-accent tracking-[0.18em] uppercase mb-3 flex items-center gap-3 font-semibold"
       >
-        PRESENÇA NACIONAL
+        <span
+          data-cms-field="presence.eyebrow"
+          data-cms-label="Tag Superior (Nossa Presença)"
+        >{config.eyebrow}</span>
         <span class="accent-line"></span>
       </span>
       <h2
         class="font-heading leading-tight text-text"
         style="font-size: clamp(52px, 6vw, 80px);"
       >
-        NOSSA <br />
-        <span class="text-accent">PRESENÇA</span>
+        <span
+          data-cms-field="presence.title_prefix"
+          data-cms-label="Título Linha 1 (Nossa Presença)"
+        >{config.title_prefix}</span> <br />
+        <span
+          class="text-accent"
+          data-cms-field="presence.title_highlight"
+          data-cms-label="Título Destaque (Nossa Presença)"
+        >{config.title_highlight}</span>
       </h2>
       <p
-        class="font-body text-text-muted text-base md:text-[1.0625rem] leading-[1.75] mt-6 max-w-2xl pointer-events-auto"
+        class="font-body text-text-muted text-base md:text-[1.0625rem] leading-[1.75] mt-6 max-w-2xl"
+        data-cms-field="presence.description"
+        data-cms-label="Descrição (Nossa Presença)"
       >
-        A Juventude Livre expande sua presença de forma exponencial por todo o território nacional, consolidando uma rede vibrante de protagonismo jovem e engajamento cívico. Hoje, atuamos fortemente em diversos estados de norte a sul do país, unindo forças em capítulos locais integrados que crescem a um ritmo acelerado para descentralizar o impacto e construir, de forma coletiva, o amanhã.
+        {config.description}
       </p>
     </div>
 
@@ -1542,129 +1566,29 @@
             </g>
           </svg>
 
-          <!-- Floating Logo Badges -->
-          <div class="absolute inset-0 pointer-events-none badges-container">
-            <!-- AC -->
-            <div
-              class="logo-badge"
-              data-state="AC"
-              style="left: 7.9%; top: 35.3%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_ACRE.webp" alt="AC" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- AL -->
-            <div
-              class="logo-badge"
-              data-state="AL"
-              style="left: 95.5%; top: 39.5%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_AL.webp" alt="AL" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- BA -->
-            <div
-              class="logo-badge"
-              data-state="BA"
-              style="left: 83.4%; top: 46.2%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_BA.webp" alt="BA" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- CE -->
-            <div
-              class="logo-badge"
-              data-state="CE"
-              style="left: 87.0%; top: 22.0%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_CE.webp" alt="CE" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- DF -->
-            <div
-              class="logo-badge"
-              data-state="DF"
-              style="left: 67.3%; top: 50.8%;"
-            >
-              <img src="/assets/logos/Logo_juventude_Livre_DF.webp" alt="DF" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- MA -->
-            <div
-              class="logo-badge"
-              data-state="MA"
-              style="left: 72.9%; top: 26.6%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_MA.webp" alt="MA" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- MG -->
-            <div
-              class="logo-badge"
-              data-state="MG"
-              style="left: 74.9%; top: 58.5%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_MG.webp" alt="MG" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- MS -->
-            <div
-              class="logo-badge"
-              data-state="MS"
-              style="left: 49.5%; top: 63.9%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_MS.webp" alt="MS" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- PA -->
-            <div
-              class="logo-badge"
-              data-state="PA"
-              style="left: 55.1%; top: 24.5%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_PA.webp" alt="PA" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- PE -->
-            <div
-              class="logo-badge"
-              data-state="PE"
-              style="left: 91.0%; top: 32.6%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_PE.webp" alt="PE" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- PR -->
-            <div
-              class="logo-badge"
-              data-state="PR"
-              style="left: 58.8%; top: 74.0%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_PR.webp" alt="PR" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- RJ -->
-            <div
-              class="logo-badge"
-              data-state="RJ"
-              style="left: 79.7%; top: 68.0%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_RJ.webp" alt="RJ" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- RN -->
-            <div
-              class="logo-badge"
-              data-state="RN"
-              style="left: 96.0%; top: 25.0%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_RN.webp" alt="RN" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- RS -->
-            <div
-              class="logo-badge"
-              data-state="RS"
-              style="left: 52.3%; top: 89.7%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_RS.webp" alt="RS" width="160" height="80" loading="lazy" />
-            </div>
-            <!-- SC -->
-            <div
-              class="logo-badge"
-              data-state="SC"
-              style="left: 58.8%; top: 82.1%;"
-            >
-              <img src="/assets/logos/Logo_Juventude_Livre_SC.webp" alt="SC" width="160" height="80" loading="lazy" />
-            </div>
+          <!-- Floating Logo Badges (all 27 states ready for dynamic toggle) -->
+          <div id="presence-badges-container" class="absolute inset-0 pointer-events-none badges-container">
+            {config.states.map((st) => (
+              <div
+                class="logo-badge"
+                data-state={st.uf}
+                data-no-invert={st.noInvert ? "true" : "false"}
+                style={`left: ${st.left}; top: ${st.top};`}
+              >
+                <img src={st.logo} alt={st.name} width="160" height="80" loading="lazy" />
+              </div>
+            ))}
           </div>
+          <script is:inline define:vars={{ initialStatesJson }}>
+            try {
+              const states = JSON.parse(initialStatesJson);
+              window.__presenceStatesList = states;
+              for (const st of states) {
+                const el = document.getElementById(st.uf);
+                if (el) el.setAttribute("data-presence", st.active ? "true" : "false");
+              }
+            } catch {}
+          </script>
         </div>
       </div>
 
@@ -1978,12 +1902,12 @@
     filter: invert(1) hue-rotate(180deg) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15)) !important;
   }
 
-  /* Pará (PA) logo natively has a black font, so we do not invert it */
-  :global(.logo-badge[data-state="PA"] img) {
+  /* Logos marked with data-no-invert="true" (e.g. PA or dark-font uploaded logos) are not inverted */
+  :global(.logo-badge[data-no-invert="true"] img) {
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15)) !important;
   }
 
-  :global(.logo-badge[data-state="PA"].is-selected img) {
+  :global(.logo-badge[data-no-invert="true"].is-selected img) {
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15)) !important;
   }
 
@@ -2115,108 +2039,63 @@
 </style>
 
 <script>
-  // Dicionário de Capítulos Estaduais e seus respectivos Metadados
-  const stateChapters = {
-    AC: {
-      name: "Acre",
-      logo: "/assets/logos/Logo_Juventude_ACRE.webp",
-      link: "#acre",
-    },
-    AL: {
-      name: "Alagoas",
-      logo: "/assets/logos/Logo_Juventude_AL.webp",
-      link: "#alagoas",
-    },
-    BA: {
-      name: "Bahia",
-      logo: "/assets/logos/Logo_Juventude_BA.webp",
-      link: "#bahia",
-    },
-    CE: {
-      name: "Ceará",
-      logo: "/assets/logos/Logo_Juventude_Livre_CE.webp",
-      link: "#ceara",
-    },
-    DF: {
-      name: "Distrito Federal",
-      logo: "/assets/logos/Logo_juventude_Livre_DF.webp",
-      link: "#df",
-    },
-    MA: {
-      name: "Maranhão",
-      logo: "/assets/logos/Logo_Juventude_MA.webp",
-      link: "#maranhao",
-    },
-    MG: {
-      name: "Minas Gerais",
-      logo: "/assets/logos/Logo_Juventude_Livre_MG.webp",
-      link: "#minas-gerais",
-    },
-    MS: {
-      name: "Mato Grosso do Sul",
-      logo: "/assets/logos/Logo_Juventude_MS.webp",
-      link: "#mato-grosso-do-sul",
-    },
-    PA: {
-      name: "Pará",
-      logo: "/assets/logos/Logo_Juventude_Livre_PA.webp",
-      link: "#para",
-    },
-    PE: {
-      name: "Pernambuco",
-      logo: "/assets/logos/Logo_Juventude_Livre_PE.webp",
-      link: "#pernambuco",
-    },
-    PR: {
-      name: "Paraná",
-      logo: "/assets/logos/Logo_Juventude_PR.webp",
-      link: "#parana",
-    },
-    RJ: {
-      name: "Rio de Janeiro",
-      logo: "/assets/logos/Logo_Juventude_Livre_RJ.webp",
-      link: "#rio-de-janeiro",
-    },
-    RN: {
-      name: "Rio Grande do Norte",
-      logo: "/assets/logos/Logo_Juventude_Livre_RN.webp",
-      link: "#rio-grande-do-norte",
-    },
-    RS: {
-      name: "Rio Grande do Sul",
-      logo: "/assets/logos/Logo_Juventude_Livre_RS.webp",
-      link: "#rio-grande-do-sul",
-    },
-    SC: {
-      name: "Santa Catarina",
-      logo: "/assets/logos/Logo_Juventude_Livre_SC.webp",
-      link: "#santa-catarina",
-    },
+  const getStateMap = (): Record<string, any> => {
+    const list = (window as any).__presenceStatesList || [];
+    const map: Record<string, any> = {};
+    for (const s of list) {
+      map[s.uf] = s;
+    }
+    return map;
+  };
+
+  (window as any).__applyPresenceStates = (states: any[]) => {
+    if (!Array.isArray(states)) return;
+    (window as any).__presenceStatesList = states;
+    for (const st of states) {
+      const pathEl = document.getElementById(st.uf);
+      if (pathEl) {
+        pathEl.setAttribute("data-presence", st.active ? "true" : "false");
+        if (!st.active) {
+          pathEl.classList.remove("is-selected", "is-hovered");
+        }
+      }
+      const badgeEl = document.querySelector(
+        `.logo-badge[data-state="${st.uf}"]`,
+      ) as HTMLElement | null;
+      if (badgeEl) {
+        badgeEl.setAttribute("data-no-invert", st.noInvert ? "true" : "false");
+        if (!st.active) {
+          badgeEl.classList.remove("is-selected", "is-visible");
+        }
+        const img = badgeEl.querySelector("img");
+        if (img && st.logo) {
+          img.src = st.logo;
+          img.alt = st.name || st.uf;
+        }
+      }
+    }
   };
 
   document.addEventListener("DOMContentLoaded", () => {
     const statePaths = document.querySelectorAll(".state-path");
-    const pulseMarkers = document.querySelectorAll(".pulse-marker");
     const logoBadges = document.querySelectorAll(".logo-badge");
 
-    // Função central para selecionar um estado
-    function selectState(stateId) {
-      const data = stateChapters[stateId];
-      if (!data) return;
+    function selectState(stateId: string | null) {
+      if (!stateId) return;
+      const stateMap = getStateMap();
+      const data = stateMap[stateId];
+      if (!data || !data.active) return;
 
-      // Remover seleção de qualquer outro estado e badge
       statePaths.forEach((p) => p.classList.remove("is-selected"));
       logoBadges.forEach((b) =>
         b.classList.remove("is-selected", "is-visible")
       );
 
-      // Adicionar seleção ao estado atual
       const pathEl = document.getElementById(stateId);
       if (pathEl) {
         pathEl.classList.add("is-selected");
       }
 
-      // Adicionar seleção ao badge correspondente
       const badgeEl = document.querySelector(
         `.logo-badge[data-state="${stateId}"]`
       );
@@ -2225,7 +2104,6 @@
       }
     }
 
-    // Função para deselecionar e fechar
     function resetSelection() {
       statePaths.forEach((p) => p.classList.remove("is-selected"));
       logoBadges.forEach((b) =>
@@ -2233,27 +2111,25 @@
       );
     }
 
-    // Centralized Hover Tracking System (Eliminates Jitter/Flicker on 3D motion)
-    let activeHoverStateId = null;
-    let hoverTimeout = null;
+    let activeHoverStateId: string | null = null;
+    let hoverTimeout: any = null;
 
-    function showStateHover(stateId) {
+    function showStateHover(stateId: string | null) {
+      if (!stateId) return;
+      const pathEl = document.getElementById(stateId);
+      if (!pathEl || pathEl.getAttribute("data-presence") !== "true") return;
+
       if (hoverTimeout) {
         clearTimeout(hoverTimeout);
         hoverTimeout = null;
       }
 
-      // If moving to a different state, hide the previous state path and badge instantly
       if (activeHoverStateId && activeHoverStateId !== stateId) {
         hideStateHoverInstantly(activeHoverStateId);
       }
 
       activeHoverStateId = stateId;
-
-      const pathEl = document.getElementById(stateId);
-      if (pathEl) {
-        pathEl.classList.add("is-hovered");
-      }
+      pathEl.classList.add("is-hovered");
 
       const badgeEl = document.querySelector(
         `.logo-badge[data-state="${stateId}"]`
@@ -2263,7 +2139,8 @@
       }
     }
 
-    function hideStateHoverInstantly(stateId) {
+    function hideStateHoverInstantly(stateId: string | null) {
+      if (!stateId) return;
       const badgeEl = document.querySelector(
         `.logo-badge[data-state="${stateId}"]`
       );
@@ -2279,49 +2156,48 @@
       }
     }
 
-    function hideStateHoverWithDelay(stateId) {
+    function hideStateHoverWithDelay(stateId: string | null) {
       if (hoverTimeout) {
         clearTimeout(hoverTimeout);
       }
       hoverTimeout = setTimeout(() => {
         hideStateHoverInstantly(stateId);
-      }, 150); // 150ms bridge delay to prevent flickering
+      }, 150);
     }
 
-    // Hover nos paths dos estados ativos
+    // Attach listeners to ALL 27 state paths (checking data-presence dynamically!)
     statePaths.forEach((path) => {
       const stateId = path.getAttribute("id");
-      const presence = path.getAttribute("data-presence") === "true";
-      if (!presence) return;
+      if (!stateId) return;
 
       path.addEventListener("mouseenter", () => {
-        showStateHover(stateId);
+        if (path.getAttribute("data-presence") === "true") {
+          showStateHover(stateId);
+        }
       });
 
       path.addEventListener("mouseleave", () => {
-        hideStateHoverWithDelay(stateId);
+        if (path.getAttribute("data-presence") === "true") {
+          hideStateHoverWithDelay(stateId);
+        }
+      });
+
+      path.addEventListener("click", () => {
+        if (path.getAttribute("data-presence") === "true") {
+          selectState(stateId);
+        }
+        // In CMS preview mode, notify parent which state was clicked!
+        if ((window as any).__isCmsPreview && window.parent !== window) {
+          window.parent.postMessage(
+            { type: "CMS_STATE_CLICKED", uf: stateId },
+            "*",
+          );
+        }
       });
     });
 
-    // Hover nos marcadores de pulso centróides (if displayed)
-    pulseMarkers.forEach((marker) => {
-      const stateId = marker.getAttribute("data-state");
-      if (!stateId) return;
-
-      marker.addEventListener("mouseenter", () => {
-        showStateHover(stateId);
-      });
-
-      marker.addEventListener("mouseleave", () => {
-        hideStateHoverWithDelay(stateId);
-      });
-    });
-
-    // Hover nos badges flutuantes desativado: badges utilizam pointer-events: none para evitar bloqueio do mapa
-
-    // Parallax 3D Tilt Effect com Retorno Suave (Smooth Glide Back)
-    const mapWrapper = document.querySelector(".map-wrapper");
-    const mapPerspective = document.querySelector(".map-3d-perspective");
+    const mapWrapper = document.querySelector(".map-wrapper") as HTMLElement | null;
+    const mapPerspective = document.querySelector(".map-3d-perspective") as HTMLElement | null;
 
     if (mapWrapper && mapPerspective) {
       mapWrapper.addEventListener("mousemove", (e) => {
@@ -2346,17 +2222,14 @@
       });
 
       mapWrapper.addEventListener("mouseleave", () => {
-        // Clear active hover state instantly when leaving the map area
         if (activeHoverStateId) {
           if (hoverTimeout) clearTimeout(hoverTimeout);
           hideStateHoverInstantly(activeHoverStateId);
         }
 
-        // Desliza suavemente de volta para a posição estática inicial (0% da animação)
         mapPerspective.style.transform =
           "rotateX(16deg) rotateY(-10deg) rotateZ(1deg) translateY(0px) translateZ(150px)";
 
-        // Reativa a flutuação apenas depois do glide suave terminar (600ms matching transition)
         setTimeout(() => {
           if (!mapWrapper.matches(":hover")) {
             mapPerspective.style.animation =
@@ -2366,32 +2239,9 @@
       });
     }
 
-    // Clique nos paths do SVG com presença
-    statePaths.forEach((path) => {
-      path.addEventListener("click", (e) => {
-        const presence = path.getAttribute("data-presence") === "true";
-        if (presence) {
-          const stateId = path.getAttribute("id");
-          selectState(stateId);
-        }
-      });
-    });
-
-    // Clique nos marcadores de pulso
-    pulseMarkers.forEach((marker) => {
-      marker.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const stateId = marker.getAttribute("data-state");
-        selectState(stateId);
-      });
-    });
-
-    // Clique nas logo badges flutuantes desativado: cliques passam diretamente para o mapa
-
-    // Fechar ao clicar fora do mapa
     document.addEventListener("click", (e) => {
-      const isMapWrapper = e.target.closest(".map-wrapper");
-
+      const target = e.target as HTMLElement | null;
+      const isMapWrapper = target?.closest(".map-wrapper");
       if (!isMapWrapper) {
         resetSelection();
       }

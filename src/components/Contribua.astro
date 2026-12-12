@@ -1,47 +1,78 @@
 ---
-/* Contribua - Donation section with full-bleed image, custom value input and JL mark */
+import {
+  DEFAULT_LANDING_CONTENT,
+  type LandingContribuaConfig,
+} from "../data/landingDefaults";
+
+interface Props {
+  config?: LandingContribuaConfig;
+}
+
+const { config = DEFAULT_LANDING_CONTENT.contribua } = Astro.props;
 ---
 
-<section id="contribua" class="doe-section" aria-labelledby="doe-heading">
-  <div class="doe-hero" aria-hidden="true">
+<section
+  id="contribua"
+  class="doe-section"
+  aria-labelledby="doe-heading"
+  data-cms-section="contribua"
+>
+  <div
+    class="doe-hero"
+    aria-hidden="true"
+    data-cms-media="contribua.bg_image"
+    data-cms-label="Imagem de Fundo (Contribua)"
+  >
     <img
-      src="/bandeirajl.webp"
+      src={config.bg_image}
       alt=""
+      data-cms-img-target="contribua.bg_image"
       class="doe-hero-img"
       loading="lazy"
       width="1600"
       height="1200"
     />
-    <div class="doe-hero-fade"></div>
-    <div class="doe-hero-vignette"></div>
+    <div class="doe-hero-fade pointer-events-none"></div>
+    <div class="doe-hero-vignette pointer-events-none"></div>
   </div>
 
   <div class="doe-content section-container">
     <div class="doe-grid">
       <div class="doe-left">
         <div class="doe-top reveal" data-reveal>
-          <span class="doe-eyebrow">Apoie o Movimento</span>
+          <span
+            class="doe-eyebrow"
+            data-cms-field="contribua.eyebrow"
+            data-cms-label="Tag Superior (Contribua)"
+          >{config.eyebrow}</span>
 
-          <h2 id="doe-heading" class="font-heading doe-heading">
-            FAÇA PARTE<br />
-            <span class="text-accent">DA MUDANÇA</span>
+          <h2
+            id="doe-heading"
+            class="font-heading doe-heading"
+            data-cms-field="contribua.heading"
+            data-cms-label="Título Principal (Contribua)"
+          >
+            {config.heading}
           </h2>
 
           <div class="accent-line doe-line" aria-hidden="true"></div>
 
-          <p class="doe-lead">
-            A Juventude Livre é um movimento <strong
-              class="text-white font-medium"
-              >100% voluntário e independente</strong
-            >. Cada doação financia materiais, eventos e a expansão da liberdade
-            por todo o Brasil.
+          <p
+            class="doe-lead"
+            data-cms-field="contribua.lead"
+            data-cms-label="Descrição (Contribua)"
+          >
+            {config.lead}
           </p>
         </div>
 
         <div class="doe-value-card reveal reveal-d1" data-reveal>
-          <label class="doe-card-badge" for="doe-value"
-            >Valor da contribuição</label
-          >
+          <label
+            class="doe-card-badge"
+            for="doe-value"
+            data-cms-field="contribua.card_label"
+            data-cms-label="Rótulo do Campo de Valor"
+          >{config.card_label}</label>
           <div class="doe-input-row">
             <span class="doe-currency" aria-hidden="true">R$</span>
             <input
@@ -55,22 +86,30 @@
               aria-label="Digite o valor da contribuição em reais"
             />
           </div>
-          <p class="doe-card-desc">
-            Você escolhe quanto quer contribuir para fortalecer a Juventude
-            Livre.
+          <p
+            class="doe-card-desc"
+            data-cms-field="contribua.card_helper"
+            data-cms-label="Texto Auxiliar do Campo de Valor"
+          >
+            {config.card_helper}
           </p>
         </div>
 
         <div class="doe-cta-row reveal reveal-d2" data-reveal>
           <a
             id="doe-btn"
-            href="https://wa.me/554192898401?text=Ol%C3%A1%2C%20quero%20contribuir%20com%20a%20Juventude%20Livre%21"
+            href={`https://wa.me/${config.whatsapp_number}?text=Ol%C3%A1%2C%20quero%20contribuir%20com%20a%20Juventude%20Livre%21`}
+            data-whatsapp-num={config.whatsapp_number}
+            data-button-text={config.button_text}
             target="_blank"
             rel="noopener noreferrer"
             class="doe-btn group"
             aria-label="Ir para o WhatsApp para doação"
           >
-            <span>Quero Contribuir</span>
+            <span
+              data-cms-field="contribua.button_text"
+              data-cms-label="Texto do Botão (Contribua)"
+            >{config.button_text}</span>
             <span
               class="doe-btn-icon group-hover:translate-x-0.5 group-hover:-translate-y-px group-hover:scale-105"
             >
@@ -90,10 +129,12 @@
             </span>
           </a>
 
-          <p class="doe-disclaimer">
-            Pagamento seguro via Pix, cartão ou boleto.
-            <br class="hidden sm:block" />
-            Movimento apartidário e sem fins lucrativos.
+          <p
+            class="doe-disclaimer"
+            data-cms-field="contribua.disclaimer"
+            data-cms-label="Aviso de Segurança (Contribua)"
+          >
+            {config.disclaimer}
           </p>
         </div>
       </div>
@@ -186,6 +227,11 @@
     z-index: 10;
     margin-top: 0;
     padding-block: 0;
+    pointer-events: none;
+  }
+
+  .doe-left {
+    pointer-events: auto;
   }
 
   .doe-grid {
@@ -466,10 +512,6 @@
         );
     }
 
-    .doe-content {
-      margin-top: 0;
-    }
-
     .doe-grid {
       grid-template-columns: 1fr;
       min-height: auto;
@@ -531,10 +573,7 @@
       padding-left: 1.25rem;
     }
 
-    .doe-mark {
-      display: none;
-    }
-
+    .doe-mark,
     .doe-mark-img {
       display: none;
     }
@@ -542,25 +581,26 @@
 </style>
 
 <script>
-  const valueInput = document.getElementById(
-    "doe-value",
-  ) as HTMLInputElement | null;
   const btn = document.getElementById("doe-btn") as HTMLAnchorElement | null;
+  const valueInput = document.getElementById("doe-value") as HTMLInputElement | null;
   const buttonText = btn?.querySelector("span:first-child");
 
-  const baseUrl = "https://wa.me/554192898401";
-
-  valueInput?.addEventListener("input", () => {
+  const syncDonationLink = () => {
     if (!buttonText || !btn) return;
+    const num = (btn.dataset.whatsappNum || "554192898401").replace(/\D/g, "");
+    const defaultLabel = btn.dataset.buttonText || "Quero Contribuir";
+    const value = valueInput?.value.trim() || "";
 
-    const value = valueInput.value.trim();
     buttonText.textContent = value
-      ? `Quero Contribuir com R$\u00a0${value}`
-      : "Quero Contribuir";
+      ? `${defaultLabel} com R$\u00a0${value}`
+      : defaultLabel;
 
     const msg = value
       ? `Olá, quero contribuir com R$ ${value} para a Juventude Livre!`
       : "Olá, quero contribuir com a Juventude Livre!";
-    btn.href = `${baseUrl}?text=${encodeURIComponent(msg)}`;
-  });
+    btn.href = `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+  };
+
+  (window as any).__syncDonationLink = syncDonationLink;
+  valueInput?.addEventListener("input", syncDonationLink);
 </script>

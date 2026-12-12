@@ -1,18 +1,25 @@
 ---
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const {
-  title = "Juventude Livre — Faremos História!",
-  description = "Juventude Livre (JL) é o principal movimento político estudantil liberal do Brasil, lutando por liberdade e representatividade dentro das escolas e universidades.",
-} = Astro.props;
-
 import "../styles/global.css";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import FireflyBackground from "../components/FireflyBackground.astro";
+import CmsPreviewBridge from "../components/CmsPreviewBridge.astro";
+import {
+  DEFAULT_LANDING_CONTENT,
+  type LandingContent,
+} from "../data/landingDefaults";
+
+interface Props {
+  title?: string;
+  description?: string;
+  content?: LandingContent;
+}
+
+const {
+  content = DEFAULT_LANDING_CONTENT,
+  title = content.seo.title,
+  description = content.seo.description,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -25,21 +32,19 @@ import FireflyBackground from "../components/FireflyBackground.astro";
     <meta name="description" content={description} />
     <meta name="author" content="Juventude Livre" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://juventudelivre.org" />
+    <link rel="canonical" href="https://juventudelivre.com.br" />
 
     <!-- Open Graph -->
     <meta property="og:type"         content="website" />
-    <meta property="og:url"          content="https://juventudelivre.org" />
+    <meta property="og:url"          content="https://juventudelivre.com.br" />
     <meta property="og:title"        content={title} />
     <meta property="og:description"  content={description} />
-    <meta property="og:image"        content="https://juventudelivre.org/og-image.webp" />
+    <meta property="og:image"        content={content.seo.og_image} />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt"    content="Juventude Livre — Faremos História!" />
+    <meta property="og:image:alt"    content={title} />
     <meta property="og:site_name"    content="Juventude Livre" />
     <meta property="og:locale"       content="pt_BR" />
-
-
 
     <!-- Favicons -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -57,46 +62,50 @@ import FireflyBackground from "../components/FireflyBackground.astro";
     />
 
     <!-- Dados estruturados -->
-    <script type="application/ld+json" is:inline>
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Juventude Livre",
-      "url": "https://juventudelivre.org",
-      "image": "https://juventudelivre.org/og-image.webp",
-      "description": "O principal movimento político estudantil liberal do Brasil, lutando por liberdade e representatividade dentro das escolas e universidades.",
-      "sameAs": [
-        "https://instagram.com/juventudelivrebr",
-        "https://youtube.com/@JuventudeLivre"
-      ]
-    }
-    </script>
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "Juventude Livre",
+        url: "https://juventudelivre.com.br",
+        image: content.seo.og_image,
+        description,
+        sameAs: [content.footer.instagram, content.footer.youtube, content.footer.twitter].filter(Boolean),
+      })}
+    />
   </head>
   <body class="min-h-screen bg-bg text-text">
     <FireflyBackground />
-    <Navbar />
+    <Navbar config={content.navbar} />
     <main>
       <slot />
     </main>
-    <Footer />
+    <Footer config={content.footer} />
+    <CmsPreviewBridge />
 
     <!-- Global scroll reveal observer -->
     <script>
-      const revealElements = document.querySelectorAll("[data-reveal]");
-      if (revealElements.length) {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("is-revealed");
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
-        );
-        revealElements.forEach((el) => observer.observe(el));
-      }
+      const initReveals = () => {
+        const revealElements = document.querySelectorAll("[data-reveal]:not(.is-revealed)");
+        if (revealElements.length) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-revealed");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+          );
+          revealElements.forEach((el) => observer.observe(el));
+        }
+      };
+      (window as any).__initReveals = initReveals;
+      initReveals();
     </script>
   </body>
 </html>

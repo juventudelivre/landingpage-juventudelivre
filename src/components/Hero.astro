@@ -1,14 +1,32 @@
 ---
 /* Hero Section — Scroll-controlled video + cinematic text overlay */
+import {
+  DEFAULT_LANDING_CONTENT,
+  type LandingHeroConfig,
+} from "../data/landingDefaults";
+
+interface Props {
+  config?: LandingHeroConfig;
+}
+
+const { config = DEFAULT_LANDING_CONTENT.hero } = Astro.props;
+const isImage = config.media_type === "image";
+const isDefaultVideo =
+  config.media_url === DEFAULT_LANDING_CONTENT.hero.media_url;
 ---
 
-<section id="inicio" class="hero-scroll-wrapper" aria-labelledby="hero-heading">
+<section
+  id="inicio"
+  class="hero-scroll-wrapper"
+  aria-labelledby="hero-heading"
+  data-cms-section="hero"
+>
   <div class="hero-sticky">
     <!-- Video background -->
     <video
       id="hero-video"
-      class="hero-video"
-      poster="/hero-poster.webp"
+      class:list={["hero-video", { hidden: isImage }]}
+      poster={config.poster_url}
       autoplay
       loop
       muted
@@ -17,46 +35,78 @@
       preload="auto"
       aria-hidden="true"
     >
-      <source src="/hero-video.webm" type="video/webm" />
+      {isDefaultVideo && config.webm_url && (
+        <source id="hero-video-webm" src={config.webm_url} type="video/webm" />
+      )}
       <source
-        src="https://github.com/juventudelivre/landingpage-juventudelivre/releases/download/media-v1/hero-video.mp4"
-        type="video/mp4"
+        id="hero-video-mp4"
+        src={config.media_url}
+        type={config.media_url?.endsWith(".webm") ? "video/webm" : "video/mp4"}
       />
     </video>
+
+    <!-- Optional static image background when media_type === 'image' -->
+    <img
+      id="hero-bg-image"
+      src={isImage ? config.media_url : config.poster_url}
+      alt=""
+      class:list={["hero-video", { hidden: !isImage }]}
+      aria-hidden="true"
+    />
+
     <!-- Layered overlays for cinematic depth -->
-    <div class="hero-overlay" aria-hidden="true"></div>
-    <div class="hero-vignette" aria-hidden="true"></div>
+    <div
+      class="hero-overlay"
+      aria-hidden="true"
+      data-cms-media="hero.media_url"
+      data-cms-label="Vídeo / Imagem de Fundo do Hero"
+    ></div>
+    <div class="hero-vignette pointer-events-none" aria-hidden="true"></div>
 
     <!-- Content — bottom-left editorial placement -->
     <div class="hero-content section-container">
       <div class="hero-content-inner">
         <!-- Eyebrow tag -->
-        <span class="hero-eyebrow"> Movimento Estudantil Liberal </span>
+        <span
+          class="hero-eyebrow"
+          data-cms-field="hero.eyebrow"
+          data-cms-label="Subtítulo Superior (Hero)"
+        >
+          {config.eyebrow}
+        </span>
 
         <!-- H1 — massive display -->
-        <h1 id="hero-heading" class="font-heading hero-h1">
-          FAREMOS<br />
-          <span class="text-accent hero-h1-accent">HISTÓRIA!</span>
+        <h1
+          id="hero-heading"
+          class="font-heading hero-h1"
+          data-cms-field="hero.title"
+          data-cms-label="Título Principal (Hero)"
+        >
+          {config.title}
         </h1>
 
         <!-- Subtitle -->
-        <p class="hero-subtitle">
-          Somos a <strong class="text-white font-semibold"
-            >Juventude Livre</strong
-          >. O maior movimento de juventude liberal do Brasil,
-          lutando por liberdade e representatividade dentro das escolas e
-          universidades.
+        <p
+          class="hero-subtitle"
+          data-cms-field="hero.subtitle"
+          data-cms-label="Descrição do Hero"
+        >
+          {config.subtitle}
         </p>
 
         <!-- CTA — button-in-button -->
         <a
           id="junte-se"
-          href="https://gestao-juventudelivre.pages.dev/cadastro"
+          href={config.cta_link}
+          data-cms-href="hero.cta_link"
           target="_blank"
           rel="noopener noreferrer"
           class="hero-cta group"
         >
-          <span>Faça parte dos mais de 6 mil membros</span>
+          <span
+            data-cms-field="hero.cta_text"
+            data-cms-label="Texto do Botão Principal (Hero)"
+          >{config.cta_text}</span>
           <span
             class="hero-cta-icon group-hover:translate-x-0.5 group-hover:-translate-y-px group-hover:scale-105"
           >
@@ -153,6 +203,7 @@
     justify-content: space-between;
     height: 100%;
     padding-bottom: 5rem;
+    pointer-events: none;
   }
 
   .hero-content-inner {
@@ -160,6 +211,7 @@
     flex-direction: column;
     align-items: flex-start;
     max-width: 680px;
+    pointer-events: auto;
   }
 
   /* Eyebrow pill */
@@ -185,10 +237,6 @@
     letter-spacing: 0.02em;
     color: #fff;
     margin-bottom: 1.5rem;
-  }
-
-  .hero-h1-accent {
-    text-shadow: 0 0 80px rgba(230, 192, 0, 0.15);
   }
 
   .hero-subtitle {
@@ -290,6 +338,9 @@
   const video = document.getElementById(
     "hero-video",
   ) as HTMLVideoElement | null;
+  const bgImg = document.getElementById(
+    "hero-bg-image",
+  ) as HTMLImageElement | null;
   const wrapper = document.querySelector(
     ".hero-scroll-wrapper",
   ) as HTMLElement | null;
@@ -304,7 +355,9 @@
     const calculateScroll = () => {
       const rect = wrapper.getBoundingClientRect();
       const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
-      scrollProgress = Math.min(Math.max(-rect.top / scrollableDistance, 0), 1);
+      scrollProgress = scrollableDistance > 0
+        ? Math.min(Math.max(-rect.top / scrollableDistance, 0), 1)
+        : 0;
     };
     calculateScroll();
 
@@ -313,7 +366,7 @@
     window.addEventListener("mousemove", (e) => {
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       const y = (e.clientY / window.innerHeight) * 2 - 1;
-      targetX = x * -40; // 40px máximo de deslocamento parallax
+      targetX = x * -40;
       targetY = y * -40;
     });
 
@@ -321,38 +374,40 @@
 
     if (isMobile) {
       video.muted = true;
-      video.setAttribute('muted', '');
+      video.setAttribute("muted", "");
       video.playsInline = true;
       video.autoplay = true;
       video.loop = true;
       video.play().catch(() => {});
     }
 
+    let loopStarted = false;
     const onReady = () => {
-      const duration = video.duration;
       let lastTime = -1;
 
       if (!isMobile) {
-        // Pausa no desktop para não conflitar com scrub de scroll
         video.pause();
       }
 
+      if (loopStarted) return;
+      loopStarted = true;
+
       const renderLoop = () => {
-        // Only do scroll-based seeking if not on mobile
-        if (!isMobile && duration && !isNaN(duration)) {
+        const duration = video.duration;
+        if (!isMobile && duration && !isNaN(duration) && !video.classList.contains("hidden")) {
           const targetTime = scrollProgress * duration;
-          // Evita updates redundantes para melhor performance
           if (Math.abs(targetTime - lastTime) > 0.01) {
             video.currentTime = targetTime;
             lastTime = targetTime;
           }
         }
 
-        // Interpolação suave para o movimento do mouse
         currentX += (targetX - currentX) * 0.08;
         currentY += (targetY - currentY) * 0.08;
 
-        video.style.transform = `scale(1.4) translate(${currentX}px, ${currentY}px)`;
+        const tf = `scale(1.4) translate(${currentX}px, ${currentY}px)`;
+        video.style.transform = tf;
+        if (bgImg) bgImg.style.transform = tf;
 
         requestAnimationFrame(renderLoop);
       };

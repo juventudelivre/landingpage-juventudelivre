@@ -9,19 +9,45 @@ import History from "../components/History.astro";
 import NossaPresenca from "../components/NossaPresenca.astro";
 import Transparency from "../components/Transparency.astro";
 import Contribua from "../components/Contribua.astro";
+import {
+  DEFAULT_LANDING_CONTENT,
+  mergeLandingContent,
+  type LandingContent,
+} from "../data/landingDefaults";
+
+let content: LandingContent = mergeLandingContent(DEFAULT_LANDING_CONTENT);
+
+try {
+  const res = await fetch(
+    "https://tfrusjauvrhyncnhogse.supabase.co/rest/v1/landing_page_config?id=eq.main_config&select=published_content",
+    {
+      headers: {
+        apikey: "sb_publishable_ZBF2-Uiu5_RJYc1giYIoCg_nY_gIt1v",
+      },
+    }
+  );
+  if (res.ok) {
+    const rows = await res.json();
+    if (rows && rows[0] && rows[0].published_content) {
+      content = mergeLandingContent(rows[0].published_content);
+    }
+  }
+} catch {
+  // Mantém os valores padrão caso haja instabilidade de rede durante o build
+}
 ---
 
-<Layout>
-  <Hero />
+<Layout content={content}>
+  <Hero config={content.hero} />
   <!-- This wrapper rises over the sticky hero as you scroll -->
   <div class="relative z-10 bg-bg rounded-t-3xl shadow-[0_-20px_60px_rgba(0,0,0,0.6)]">
-    <About />
-    <Pilares />
-    <MesaDiretora />
-    <DiretoriaPlena />
-    <History />
-    <NossaPresenca />
-    <Transparency />
-    <Contribua />
+    <About config={content.about} />
+    <Pilares config={content.pilares} mesa={content.mesa} />
+    <MesaDiretora config={content.mesa} />
+    <DiretoriaPlena config={content.plena} />
+    <History config={content.history} />
+    <NossaPresenca config={content.presence} />
+    <Transparency config={content.transparency} />
+    <Contribua config={content.contribua} />
   </div>
 </Layout>

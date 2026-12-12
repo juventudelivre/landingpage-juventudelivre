@@ -1,28 +1,38 @@
 ---
-/* About Section â€” Editorial split: text left, stacked photos right */
+/* About Section — Editorial split: text left, stacked photos right */
+import {
+  DEFAULT_LANDING_CONTENT,
+  formatInlineMarkdown,
+  type LandingAboutConfig,
+} from "../data/landingDefaults";
 
-const people = [
-  { name: "Gabriele Benini", src: "/gabriele-benini.webp" },
-  { name: "João Pedro Porto", src: "/joao-pedro-porto.webp" },
-  { name: "Ramon Schuindt", src: "/ramon-schuindt.webp" },
-];
+interface Props {
+  config?: LandingAboutConfig;
+}
+
+const { config = DEFAULT_LANDING_CONTENT.about } = Astro.props;
+const people = config.people;
+const stats = config.stats;
 ---
 
 <section
   id="sobre"
   class="pt-28 pb-0 md:pt-36 md:pb-16 overflow-hidden"
   aria-labelledby="about-heading"
+  data-cms-section="about"
 >
   <div class="section-container">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8 items-center">
-      <!-- Text column â€” spans 7/12 for asymmetry -->
+      <!-- Text column — spans 7/12 for asymmetry -->
       <div class="about-copy lg:col-span-7">
         <!-- Eyebrow -->
         <div class="reveal" data-reveal>
           <span
             class="inline-block px-3 py-1 border border-accent/20 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/5 mb-6"
+            data-cms-field="about.eyebrow"
+            data-cms-label="Tag Superior (Sobre)"
           >
-            O Movimento
+            {config.eyebrow}
           </span>
         </div>
 
@@ -31,8 +41,15 @@ const people = [
           class="reveal reveal-d1 font-heading text-5xl sm:text-6xl lg:text-7xl text-white leading-[0.95] mb-8"
           data-reveal
         >
-          A ÚNICA FORÇA<br />
-          <span class="text-accent">FORA DA BOLHA</span>
+          <span
+            data-cms-field="about.title_line1"
+            data-cms-label="Título Linha 1 (Sobre)"
+          >{config.title_line1}</span><br />
+          <span
+            class="text-accent"
+            data-cms-field="about.title_highlight"
+            data-cms-label="Título Destaque Amarelo (Sobre)"
+          >{config.title_highlight}</span>
         </h2>
 
         <div
@@ -45,109 +62,145 @@ const people = [
         <p
           class="reveal reveal-d2 text-text-muted text-base md:text-[1.0625rem] leading-[1.75] mb-6 max-w-xl"
           data-reveal
-        >
-          Fundada em <strong class="text-white font-medium"
-            >4 de julho de 2020</strong
-          >, a JL é a resistência ao movimento estudantil tradicional. Disputamos com coragem espaços de representação nas maiores entidades do país, como a <strong
-            class="text-white font-medium"
-            >União Nacional dos Estudantes (UNE)</strong
-          > e a
-          <strong class="text-white font-medium"
-            >União Brasileira dos Estudantes Secundaristas (UBES)</strong
-          >, desafiando o monopólio da extrema-esquerda e levando os ideais pro-liberdade adiante.
-        </p>
+          data-cms-field="about.p1"
+          data-cms-markdown="true"
+          data-cms-label="1º Parágrafo (Sobre)"
+          set:html={formatInlineMarkdown(config.p1)}
+        />
 
         <p
           class="reveal reveal-d2 text-text-muted text-base md:text-[1.0625rem] leading-[1.75] mb-8 max-w-xl"
           data-reveal
-        >
-          Hoje, nossos membros atuam voluntariamente e de forma independente em diversos setores da sociedade: lideramos <strong class="text-white font-medium">Diretórios Centrais de Estudantes (DCEs), Centros Acadêmicos (CAs), Grêmios Estudantis</strong> e Conselhos de Juventude, impulsionando ações sociais de impacto real e promovendo o desenvolvimento acadêmico, intelectual e político de jovens lideranças.
-        </p>
+          data-cms-field="about.p2"
+          data-cms-markdown="true"
+          data-cms-label="2º Parágrafo (Sobre)"
+          set:html={formatInlineMarkdown(config.p2)}
+        />
 
         <div class="about-stats reveal reveal-d3" data-reveal>
-          <div class="about-stat">
-            <p class="font-heading text-3xl md:text-4xl text-accent">
-              <span data-count="6000" data-suffix="+">0</span>
-            </p>
-            <p class="text-xs text-text-subtle uppercase tracking-widest mt-1">
-              Membros
-            </p>
-          </div>
-          <div class="about-stat">
-            <p class="font-heading text-3xl md:text-4xl text-accent">
-              <span data-count="26">0</span>
-            </p>
-            <p class="text-xs text-text-subtle uppercase tracking-widest mt-1">
-              Estados
-            </p>
-          </div>
-          <div class="about-stat">
-            <p class="font-heading text-3xl md:text-4xl text-accent">
-              2020
-            </p>
-            <p class="text-xs text-text-subtle uppercase tracking-widest mt-1">
-              Fundação
-            </p>
-          </div>
+          {stats.map((stat, idx) => {
+            const numericVal = Number(String(stat.value).replace(/\D/g, ""));
+            const canAnimate = stat.animated && !isNaN(numericVal) && numericVal > 0 && /^\d+$/.test(String(stat.value).trim());
+            return (
+              <div class="about-stat">
+                <p
+                  class="font-heading text-3xl md:text-4xl text-accent"
+                  data-cms-field={`about.stats.${idx}.value`}
+                  data-cms-label={`Valor Estatística ${idx + 1}`}
+                >
+                  {canAnimate ? (
+                    <span
+                      id={`about-stat-val-${idx}`}
+                      data-count={stat.value}
+                      data-suffix={stat.suffix || ""}
+                    >
+                      0
+                    </span>
+                  ) : (
+                    <span id={`about-stat-val-${idx}`}>
+                      {stat.value}{stat.suffix || ""}
+                    </span>
+                  )}
+                </p>
+                <p
+                  class="text-xs text-text-subtle uppercase tracking-widest mt-1"
+                  data-cms-field={`about.stats.${idx}.label`}
+                  data-cms-label={`Rótulo Estatística ${idx + 1}`}
+                >
+                  {stat.label}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      <!-- Photos column â€” spans 5/12, cutout collage composition -->
+      <!-- Photos column — spans 5/12, cutout collage composition -->
       <div
         class="about-visual lg:col-span-5 flex flex-col items-center lg:items-end"
         aria-label="Membros da Juventude Livre"
       >
         <div class="stack-wrapper reveal" data-reveal>
-          <!-- Back-left (Guy with mic) -->
+          <!-- Back-left (people[2]) -->
           <div class="stack-img stack-back-left">
             <div class="member-aura-glow"></div>
             <img
-              src={people[2].src}
+              src={people[2].img}
               alt={people[2].name}
-              class="w-full h-auto block pointer-events-none select-none relative z-10"
+              data-cms-media="about.people.2.img"
+              data-cms-label={`Foto Recortada: ${people[2].name}`}
+              class="w-full h-auto block select-none relative z-10"
               loading="lazy"
               width="580"
               height="725"
             />
             <div class="about-desc-card">
-              <h3 class="about-desc-name">{people[2].name}</h3>
-              <p class="about-desc-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+              <h3
+                class="about-desc-name"
+                data-cms-field="about.people.2.name"
+                data-cms-label="Nome Membro Fundo Esquerdo"
+              >{people[2].name}</h3>
+              <p
+                class="about-desc-text"
+                data-cms-field="about.people.2.bio"
+                data-cms-label="Bio Membro Fundo Esquerdo"
+              >{people[2].bio}</p>
             </div>
           </div>
 
-          <!-- Back-right (Guy with flag) -->
+          <!-- Back-right (people[1]) -->
           <div class="stack-img stack-back-right">
             <div class="member-aura-glow"></div>
             <!-- Flipped image inside to keep text card unflipped -->
             <img
-              src={people[1].src}
+              src={people[1].img}
               alt={people[1].name}
-              class="w-full h-auto block pointer-events-none select-none relative z-10"
+              data-cms-media="about.people.1.img"
+              data-cms-label={`Foto Recortada: ${people[1].name}`}
+              class="w-full h-auto block select-none relative z-10"
               loading="lazy"
               style="transform: scaleX(-1);"
               width="580"
               height="725"
             />
             <div class="about-desc-card">
-              <h3 class="about-desc-name">{people[1].name}</h3>
-              <p class="about-desc-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+              <h3
+                class="about-desc-name"
+                data-cms-field="about.people.1.name"
+                data-cms-label="Nome Membro Fundo Direito"
+              >{people[1].name}</h3>
+              <p
+                class="about-desc-text"
+                data-cms-field="about.people.1.bio"
+                data-cms-label="Bio Membro Fundo Direito"
+              >{people[1].bio}</p>
             </div>
           </div>
 
-          <!-- Front (Girl with mic) -->
+          <!-- Front (people[0]) -->
           <div class="stack-img stack-front">
             <div class="member-aura-glow"></div>
             <img
-              src={people[0].src}
+              src={people[0].img}
               alt={people[0].name}
-              class="w-full h-auto block pointer-events-none select-none relative z-10"
+              data-cms-media="about.people.0.img"
+              data-cms-label={`Foto Recortada: ${people[0].name}`}
+              class="w-full h-auto block select-none relative z-10"
               loading="lazy"
               width="580"
               height="725"
             />
             <div class="about-desc-card">
-              <h3 class="about-desc-name">{people[0].name}</h3>
-              <p class="about-desc-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+              <h3
+                class="about-desc-name"
+                data-cms-field="about.people.0.name"
+                data-cms-label="Nome Membro Frente"
+              >{people[0].name}</h3>
+              <p
+                class="about-desc-text"
+                data-cms-field="about.people.0.bio"
+                data-cms-label="Bio Membro Frente"
+              >{people[0].bio}</p>
             </div>
           </div>
 
@@ -234,20 +287,20 @@ const people = [
     will-change: opacity, transform;
   }
 
-  /* Card de DescriÃ§Ã£o de alta costura - HUD Limpo e LegÃ­vel */
+  /* Card de Descrição de alta costura - HUD Limpo e Legível */
   .about-desc-card {
     position: absolute;
     bottom: 15px;
     left: 50%;
     transform: translateX(-50%) translateY(12px);
-    width: 280px; /* Mais largo para melhor distribuiÃ§Ã£o de texto */
-    background: #0d0d0d; /* Fundo preto sÃ³lido para contraste impecÃ¡vel */
+    width: 280px;
+    background: #0d0d0d;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-left: 3px solid var(--color-accent); /* Barra vertical amarela oficial na lateral esquerda */
+    border-left: 3px solid var(--color-accent);
     border-radius: 8px;
     padding: 16px 20px;
     opacity: 0;
-    pointer-events: none; /* Deixa cliques e drags passarem direto para o container wrapper */
+    pointer-events: none;
     transition: 
       opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -257,32 +310,26 @@ const people = [
     z-index: 100;
   }
 
-  /* EFEITOS DE HOVER EXCLUSIVOS PARA DESKTOP COM SUPORTE A HOVER */
   @media (hover: hover) and (min-width: 1024px) {
-    /* Ao passar o mouse, a foto ganha zoom suave, vem totalmente para a frente e brilha em dourado */
     .stack-img:hover {
       z-index: 50 !important;
       transform: scale(1.04);
-      /* Adiciona um leve drop-shadow dourado sobre o contorno do corpo da pessoa */
       filter: 
         drop-shadow(0 0 15px rgba(230, 192, 0, 0.15))
         drop-shadow(0 20px 40px rgba(0, 0, 0, 0.4));
     }
 
-    /* Expande e acende a aura amarela traseira de forma mÃ¡gica! */
     .stack-img:hover .member-aura-glow {
       opacity: 1;
       transform: translate(-50%, -50%) scale(1.1);
     }
 
-    /* Exibe o card suavemente no hover */
     .stack-img:hover .about-desc-card {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
   }
 
-  /* Nome do Membro */
   .about-desc-name {
     font-family: var(--font-heading);
     font-size: 16px;
@@ -292,12 +339,11 @@ const people = [
     letter-spacing: 0.02em;
   }
 
-  /* Bio do Membro (AltÃ­ssima legibilidade) */
   .about-desc-text {
     font-family: var(--font-body);
     font-size: 12px;
     line-height: 1.6;
-    color: #c8c8c8; /* Cinza claro com Ã³timo contraste sobre o fundo preto */
+    color: #c8c8c8;
     font-weight: 400;
   }
 
@@ -379,7 +425,6 @@ const people = [
     }
   }
 
-  /* REMOVE COMPLETAMENTE OS CARDS E INTERAÃ‡Ã•ES DE HOVER EM CELULARES E TABLETS */
   @media (max-width: 1023px) {
     .about-desc-card {
       display: none !important;
@@ -470,4 +515,3 @@ const people = [
     countElements.forEach((element) => countObserver.observe(element));
   }
 </script>
-

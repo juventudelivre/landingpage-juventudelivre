@@ -1,0 +1,584 @@
+---
+/* Live CMS Preview Bridge — Activated ONLY when ?cms_preview=1 is present in the URL */
+---
+
+<script>
+  import { formatInlineMarkdown, type LandingContent } from "../data/landingDefaults";
+
+  const params = new URLSearchParams(window.location.search);
+  const isCmsPreview = params.get("cms_preview") === "1";
+
+  if (isCmsPreview) {
+    (window as any).__isCmsPreview = true;
+
+    // 1. Inject interactive hover/focus HUD styles only in preview mode
+    const style = document.createElement("style");
+    style.textContent = `
+      [data-cms-field], [data-cms-media] {
+        transition: outline 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer !important;
+      }
+      [data-cms-field]:hover, [data-cms-media]:hover {
+        outline: 2px dashed rgba(230, 192, 0, 0.85) !important;
+        outline-offset: 4px !important;
+      }
+      [data-cms-field][data-cms-editing="true"] {
+        outline: 2px solid #e6c000 !important;
+        outline-offset: 4px !important;
+        background: rgba(230, 192, 0, 0.08) !important;
+        border-radius: 4px !important;
+        cursor: text !important;
+      }
+      [data-cms-media]:hover::after {
+        content: "📷 Trocar mídia";
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 60;
+        background: #e6c000;
+        color: #0a0a0a;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 4px 8px;
+        border-radius: 999px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+        pointer-events: none;
+      }
+      /* Ensure hover overlays on cards are easily reachable for editing */
+      #cms-hover-tooltip {
+        position: fixed;
+        z-index: 9999;
+        pointer-events: none;
+        background: #0c0c0e;
+        color: #e6c000;
+        border: 1px solid rgba(230, 192, 0, 0.45);
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+        opacity: 0;
+        transition: opacity 0.12s ease;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const tooltip = document.createElement("div");
+    tooltip.id = "cms-hover-tooltip";
+    document.body.appendChild(tooltip);
+
+    let lastContent: LandingContent | null = null;
+    let lastHeroMediaKey = "";
+
+    const escapeHtml = (s: string) =>
+      String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const getByPath = (obj: any, path: string): any => {
+      return path.split(".").reduce((acc, key) => (acc != null ? acc[key] : undefined), obj);
+    };
+
+    const resolveAssetUrl = (url: string): string => {
+      if (!url) return "";
+      return url;
+    };
+
+    // Tooltip tracking
+    document.addEventListener("mousemove", (e) => {
+      const target = (e.target as HTMLElement | null)?.closest(
+        "[data-cms-field], [data-cms-media]",
+      ) as HTMLElement | null;
+      if (target && target.getAttribute("data-cms-editing") !== "true") {
+        const label =
+          target.getAttribute("data-cms-label") ||
+          target.getAttribute("data-cms-field") ||
+          target.getAttribute("data-cms-media") ||
+          "Editar";
+        const isMedia = target.hasAttribute("data-cms-media");
+        tooltip.textContent = `${isMedia ? "📷" : "✎"} ${label}`;
+        tooltip.style.left = `${Math.min(e.clientX + 12, window.innerWidth - 220)}px`;
+        tooltip.style.top = `${Math.max(e.clientY - 30, 8)}px`;
+        tooltip.style.opacity = "1";
+      } else {
+        tooltip.style.opacity = "0";
+      }
+    });
+
+    // Prevent link navigation inside preview & handle click-to-edit
+    document.addEventListener(
+      "click",
+      (e) => {
+        const rawTarget = e.target as HTMLElement | null;
+        if (!rawTarget) return;
+
+        const anchor = rawTarget.closest("a");
+        if (anchor) {
+          e.preventDefault();
+        }
+
+        const fieldEl = rawTarget.closest("[data-cms-field]") as HTMLElement | null;
+        if (fieldEl) {
+          e.stopPropagation();
+          const field = fieldEl.getAttribute("data-cms-field")!;
+          const label = fieldEl.getAttribute("data-cms-label") || field;
+          const sectionEl = fieldEl.closest("[data-cms-section]") as HTMLElement | null;
+          const section = sectionEl?.getAttribute("data-cms-section") || field.split(".")[0];
+
+          window.parent.postMessage(
+            { type: "CMS_FIELD_SELECTED", field, section, label, kind: "text" },
+            "*",
+          );
+
+          // Enable direct inline editing if not already editing
+          if (fieldEl.getAttribute("data-cms-editing") !== "true") {
+            const isMarkdown = fieldEl.getAttribute("data-cms-markdown") === "true";
+            if (isMarkdown && lastContent) {
+              const rawVal = getByPath(lastContent, field);
+              if (typeof rawVal === "string") {
+                fieldEl.textContent = rawVal;
+              }
+            }
+            fieldEl.setAttribute("data-cms-editing", "true");
+            fieldEl.contentEditable = "true";
+            fieldEl.focus();
+          }
+          return;
+        }
+
+        const mediaEl = rawTarget.closest("[data-cms-media]") as HTMLElement | null;
+        if (mediaEl) {
+          e.stopPropagation();
+          const field = mediaEl.getAttribute("data-cms-media")!;
+          const label = mediaEl.getAttribute("data-cms-label") || field;
+          const sectionEl = mediaEl.closest("[data-cms-section]") as HTMLElement | null;
+          const section = sectionEl?.getAttribute("data-cms-section") || field.split(".")[0];
+
+          window.parent.postMessage(
+            { type: "CMS_MEDIA_CLICKED", field, section, label, kind: "media" },
+            "*",
+          );
+        }
+      },
+      true,
+    );
+
+    // Sync inline edits back to parent editor in real time
+    document.addEventListener("input", (e) => {
+      const el = e.target as HTMLElement | null;
+      if (!el || !el.hasAttribute("data-cms-field")) return;
+      const field = el.getAttribute("data-cms-field")!;
+      const value = el.innerText.replace(/\r/g, "");
+      window.parent.postMessage({ type: "CMS_INLINE_EDIT", field, value }, "*");
+    });
+
+    document.addEventListener(
+      "blur",
+      (e) => {
+        const el = e.target as HTMLElement | null;
+        if (!el || !el.hasAttribute("data-cms-field")) return;
+        const field = el.getAttribute("data-cms-field")!;
+        const isMarkdown = el.getAttribute("data-cms-markdown") === "true";
+        const rawVal = el.innerText.replace(/\r/g, "");
+        el.removeAttribute("data-cms-editing");
+        el.removeAttribute("contenteditable");
+        if (isMarkdown) {
+          el.innerHTML = formatInlineMarkdown(rawVal);
+        }
+      },
+      true,
+    );
+
+    // Rebuild dynamic card lists when item count changes
+    const renderMesaMembers = (content: LandingContent) => {
+      const grid = document.getElementById("mesa-members-grid");
+      if (!grid) return;
+      const members = content.mesa.members || [];
+      if (grid.children.length === members.length) return;
+
+      grid.innerHTML = members
+        .map(
+          (member, index) => `
+          <div class="reveal is-revealed">
+            <div class="card-shell h-full">
+              <div class="card-core overflow-hidden group h-full">
+                <div
+                  class="secondary-img-container relative"
+                  data-cms-media="mesa.members.${index}.img"
+                  data-cms-label="Foto: ${escapeHtml(member.name)}"
+                >
+                  <img
+                    src="${escapeHtml(resolveAssetUrl(member.img))}"
+                    alt="${escapeHtml(member.name)}"
+                    data-cms-img-target="mesa.members.${index}.img"
+                    class="member-img absolute inset-0 w-full h-full object-cover object-top"
+                    width="220"
+                    height="293"
+                  />
+                  <div class="member-desc-overlay">
+                    <p
+                      class="desc-text"
+                      data-cms-field="mesa.members.${index}.desc"
+                      data-cms-label="Bio: ${escapeHtml(member.name)}"
+                    >${escapeHtml(member.desc)}</p>
+                  </div>
+                </div>
+                <div class="card-info flex-grow relative z-10">
+                  <span class="card-number" data-cms-pos="mesa.members.${index}.pos">${escapeHtml(member.pos)}</span>
+                  <div
+                    class="card-position"
+                    data-cms-field="mesa.members.${index}.role"
+                    data-cms-label="Cargo (#${escapeHtml(member.pos)})"
+                  >${escapeHtml(member.role)}</div>
+                  <div
+                    class="card-name"
+                    data-cms-field="mesa.members.${index}.name"
+                    data-cms-label="Nome (#${escapeHtml(member.pos)})"
+                  >${escapeHtml(member.name)}</div>
+                </div>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join("");
+    };
+
+    const renderPlenaMembers = (content: LandingContent) => {
+      const grid = document.getElementById("plena-members-grid");
+      if (!grid) return;
+      const members = content.plena.members || [];
+      if (grid.children.length === members.length) return;
+
+      grid.innerHTML = members
+        .map(
+          (member, index) => `
+          <div class="reveal is-revealed">
+            <div class="card-shell h-full">
+              <div class="card-core overflow-hidden group h-full">
+                <div
+                  class="secondary-img-container relative"
+                  data-cms-media="plena.members.${index}.img"
+                  data-cms-label="Foto: ${escapeHtml(member.name)}"
+                >
+                  <img
+                    src="${escapeHtml(resolveAssetUrl(member.img || "/logo-lamparina.webp"))}"
+                    alt="${escapeHtml(member.name)}"
+                    data-cms-img-target="plena.members.${index}.img"
+                    class="member-img absolute inset-0 w-full h-full object-cover object-top"
+                    width="220"
+                    height="293"
+                  />
+                  <div class="member-desc-overlay">
+                    <p
+                      class="desc-text"
+                      data-cms-field="plena.members.${index}.desc"
+                      data-cms-label="Bio: ${escapeHtml(member.name)}"
+                    >${escapeHtml(member.desc)}</p>
+                  </div>
+                </div>
+                <div class="card-info flex-grow relative z-10">
+                  <span class="card-number" data-cms-pos="plena.members.${index}.pos">${escapeHtml(member.pos)}</span>
+                  <div
+                    class="card-position"
+                    data-cms-field="plena.members.${index}.role"
+                    data-cms-label="Cargo (#${escapeHtml(member.pos)})"
+                  >${escapeHtml(member.role)}</div>
+                  <div
+                    class="card-name"
+                    data-cms-field="plena.members.${index}.name"
+                    data-cms-label="Nome (#${escapeHtml(member.pos)})"
+                  >${escapeHtml(member.name)}</div>
+                </div>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join("");
+    };
+
+    const renderHistoryMilestones = (content: LandingContent) => {
+      const list = document.getElementById("history-milestones-list");
+      const dots = document.getElementById("history-dots-list");
+      if (!list || !dots) return;
+      const items = content.history.milestones || [];
+      if (list.children.length === items.length) return;
+
+      list.innerHTML = items
+        .map(
+          (item, index) => `
+          <div class="reveal is-revealed relative flex flex-col md:flex-row items-start md:items-center gap-8 md:gap-12 ${index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"}">
+            <div class="ml-12 md:ml-0 md:w-[calc(50%-2.5rem)] ${index % 2 === 0 ? "md:text-right md:pr-8" : "md:text-left md:pl-8"}">
+              <div class="card-shell text-card-shell card-glow" data-side="${index % 2 === 0 ? "left" : "right"}" data-index="${index}">
+                <div class="card-core p-6 md:p-8">
+                  <span class="font-heading text-4xl md:text-5xl text-accent leading-none" data-cms-field="history.milestones.${index}.year" data-cms-label="Ano do Marco ${index + 1}">${escapeHtml(item.year)}</span>
+                  <h3 class="font-heading text-xl md:text-2xl text-white mt-3 mb-3 tracking-wide" data-cms-field="history.milestones.${index}.title" data-cms-label="Título do Marco (${escapeHtml(item.year)})">${escapeHtml(item.title)}</h3>
+                  <p class="text-text-muted text-sm md:text-[0.9375rem] leading-relaxed" data-cms-field="history.milestones.${index}.description" data-cms-label="Descrição do Marco (${escapeHtml(item.year)})">${escapeHtml(item.description)}</p>
+                </div>
+              </div>
+            </div>
+            <div class="ml-12 md:ml-0 md:w-[calc(50%-2.5rem)] mt-6 md:mt-0 ${index % 2 === 0 ? "md:text-left md:pl-8" : "md:text-right md:pr-8"}">
+              <div class="card-shell history-photo-shell card-glow" data-side="${index % 2 === 0 ? "right" : "left"}" data-index="${index}">
+                <div class="card-core overflow-hidden p-1.5 h-full" data-cms-media="history.milestones.${index}.image" data-cms-label="Foto do Marco (${escapeHtml(item.year)})">
+                  <img src="${escapeHtml(resolveAssetUrl(item.image))}" alt="${escapeHtml(item.title)}" data-cms-img-target="history.milestones.${index}.image" class="w-full h-[220px] md:h-[280px] object-cover rounded-[calc(1.5rem-0.5rem)] select-none history-photo" width="580" height="280" />
+                </div>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join("");
+
+      dots.innerHTML = items
+        .map(
+          () => `
+          <div class="absolute z-20 milestone-dot-wrapper pointer-events-none" style="left: -999px; top: -999px;">
+            <div class="w-4 h-4 rounded-full bg-accent border-[3px] border-[var(--color-bg)] shadow-[0_0_16px_rgba(230,192,0,0.3)] milestone-dot"></div>
+          </div>`,
+        )
+        .join("");
+
+      setTimeout(() => (window as any).__refreshHistoryTimeline?.(), 60);
+    };
+
+    const renderTransparencyCards = (content: LandingContent) => {
+      const grid = document.getElementById("transparency-cards-grid");
+      if (!grid) return;
+      const cards = content.transparency.cards || [];
+      if (grid.children.length === cards.length) return;
+
+      grid.innerHTML = cards
+        .map(
+          (card, idx) => `
+          <div class="reveal is-revealed">
+            <div class="card-shell transparency-card h-full">
+              <div class="card-core p-8 h-full flex flex-col justify-between">
+                <div class="icon-box-wrapper mb-6 flex items-center justify-center w-10 h-10 rounded-lg bg-accent/5 border border-accent/15">
+                  <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-heading text-4xl text-white mb-2" data-cms-field="transparency.cards.${idx}.value" data-cms-label="Valor Card ${idx + 1} (Transparência)">${escapeHtml(card.value)}</p>
+                  <p class="text-sm text-text-muted" data-cms-field="transparency.cards.${idx}.label" data-cms-label="Rótulo Card ${idx + 1} (Transparência)">${escapeHtml(card.label)}</p>
+                </div>
+              </div>
+            </div>
+          </div>`,
+        )
+        .join("");
+    };
+
+    const applyContentUpdate = (content: LandingContent) => {
+      lastContent = content;
+
+      // 1. Rebuild dynamic lists if item counts changed
+      renderMesaMembers(content);
+      renderPlenaMembers(content);
+      renderHistoryMilestones(content);
+      renderTransparencyCards(content);
+
+      // Update card number watermarks when reordered
+      content.mesa.members?.forEach((m, i) => {
+        const cards = document.querySelectorAll("#mesa-members-grid .card-number");
+        if (cards[i]) cards[i].textContent = m.pos;
+      });
+      content.plena.members?.forEach((m, i) => {
+        const cards = document.querySelectorAll("#plena-members-grid .card-number");
+        if (cards[i]) cards[i].textContent = m.pos;
+      });
+
+      // 2. Update all text fields (skipping active inline-edited element!)
+      document.querySelectorAll<HTMLElement>("[data-cms-field]").forEach((el) => {
+        if (document.activeElement === el) return;
+        const path = el.getAttribute("data-cms-field")!;
+        const val = getByPath(content, path);
+        if (val === undefined || val === null) return;
+
+        // Special handling for About stats value + suffix
+        if (/^about\.stats\.(\d+)\.value$/.test(path)) {
+          const idx = Number(path.split(".")[2]);
+          const stat = content.about.stats[idx];
+          if (stat) {
+            const num = Number(String(stat.value).replace(/\D/g, ""));
+            const formatted =
+              stat.animated && !isNaN(num) && /^\d+$/.test(String(stat.value).trim())
+                ? `${num.toLocaleString("pt-BR")}${stat.suffix || ""}`
+                : `${stat.value}${stat.suffix || ""}`;
+            el.textContent = formatted;
+          }
+          return;
+        }
+
+        if (el.getAttribute("data-cms-markdown") === "true") {
+          el.innerHTML = formatInlineMarkdown(String(val));
+        } else {
+          el.textContent = String(val);
+        }
+      });
+
+      // Sync president badge uppercase role
+      const presBadge = document.querySelector("[data-cms-badge-role='mesa.president.role']");
+      if (presBadge && content.mesa?.president?.role) {
+        presBadge.textContent = content.mesa.president.role.toUpperCase();
+      }
+
+      // 3. Update images
+      document.querySelectorAll<HTMLImageElement>("img[data-cms-media]").forEach((img) => {
+        const path = img.getAttribute("data-cms-media")!;
+        const val = getByPath(content, path);
+        if (typeof val === "string" && val && img.getAttribute("src") !== val) {
+          img.src = val;
+        }
+      });
+      document.querySelectorAll<HTMLImageElement>("img[data-cms-img-target]").forEach((img) => {
+        const path = img.getAttribute("data-cms-img-target")!;
+        const val = getByPath(content, path);
+        if (typeof val === "string" && val && img.getAttribute("src") !== val) {
+          img.src = val;
+        }
+      });
+
+      // Sync Pilares floating background portraits from Mesa Diretora
+      const floatSources = [
+        content.mesa.president?.img,
+        content.mesa.members?.[1]?.img,
+        content.mesa.members?.[0]?.img,
+        content.mesa.members?.[2]?.img,
+        content.mesa.members?.[3]?.img,
+      ];
+      floatSources.forEach((src, i) => {
+        const fImg = document.getElementById(`pilares-float-${i}`) as HTMLImageElement | null;
+        if (fImg && src && fImg.getAttribute("src") !== src) {
+          fImg.src = src;
+        }
+      });
+
+      // 4. Update Hero video / image
+      const heroVideo = document.getElementById("hero-video") as HTMLVideoElement | null;
+      const heroBgImg = document.getElementById("hero-bg-image") as HTMLImageElement | null;
+      const heroKey = `${content.hero.media_type}::${content.hero.media_url}::${content.hero.poster_url}`;
+      if (heroKey !== lastHeroMediaKey) {
+        lastHeroMediaKey = heroKey;
+        if (content.hero.media_type === "image") {
+          heroVideo?.classList.add("hidden");
+          if (heroBgImg) {
+            heroBgImg.src = content.hero.media_url || content.hero.poster_url;
+            heroBgImg.classList.remove("hidden");
+          }
+        } else {
+          heroBgImg?.classList.add("hidden");
+          if (heroVideo) {
+            heroVideo.classList.remove("hidden");
+            if (content.hero.poster_url) heroVideo.poster = content.hero.poster_url;
+            const webmSrc = document.getElementById("hero-video-webm");
+            if (webmSrc && content.hero.media_url !== "https://github.com/juventudelivre/landingpage-juventudelivre/releases/download/media-v1/hero-video.mp4") {
+              webmSrc.remove();
+            }
+            const mp4Src = document.getElementById("hero-video-mp4") as HTMLSourceElement | null;
+            if (mp4Src && mp4Src.getAttribute("src") !== content.hero.media_url) {
+              mp4Src.src = content.hero.media_url;
+              heroVideo.load();
+            }
+          }
+        }
+      }
+
+      // 5. Update links & Contribua WhatsApp button
+      document.querySelectorAll<HTMLAnchorElement>("[data-cms-href]").forEach((a) => {
+        const path = a.getAttribute("data-cms-href")!;
+        const val = getByPath(content, path);
+        if (typeof val === "string") a.href = val;
+      });
+
+      const doeBtn = document.getElementById("doe-btn") as HTMLAnchorElement | null;
+      if (doeBtn) {
+        doeBtn.dataset.whatsappNum = content.contribua.whatsapp_number;
+        doeBtn.dataset.buttonText = content.contribua.button_text;
+        (window as any).__syncDonationLink?.();
+      }
+
+      // 6. Update Footer social links visibility & hrefs
+      const socials: Array<[string, string, boolean?]> = [
+        ["footer-social-instagram", content.footer.instagram],
+        ["footer-social-youtube", content.footer.youtube],
+        ["footer-social-twitter", content.footer.twitter],
+        ["footer-social-telegram", content.footer.telegram],
+        ["footer-social-email", content.footer.email, true],
+      ];
+      for (const [id, val, isMail] of socials) {
+        const el = document.getElementById(id) as HTMLAnchorElement | null;
+        if (!el) continue;
+        if (val && val.trim()) {
+          el.classList.remove("hidden");
+          el.href = isMail ? `mailto:${val.trim()}` : val.trim();
+          if (isMail) {
+            const txt = document.getElementById("footer-social-email-text");
+            if (txt) txt.textContent = val.trim();
+          }
+        } else {
+          el.classList.add("hidden");
+        }
+      }
+
+      // 7. Update 3D Map states & logos
+      (window as any).__applyPresenceStates?.(content.presence.states);
+    };
+
+    let handshakeAcked = false;
+
+    window.addEventListener("message", (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "CMS_PING") {
+        if (window.parent !== window) {
+          window.parent.postMessage({ type: "CMS_PREVIEW_READY" }, "*");
+        }
+      } else if (msg.type === "CMS_UPDATE_CONTENT" && msg.content) {
+        if (!handshakeAcked && window.parent !== window) {
+          handshakeAcked = true;
+          window.parent.postMessage({ type: "CMS_PREVIEW_READY" }, "*");
+        }
+        applyContentUpdate(msg.content as LandingContent);
+      } else if (msg.type === "CMS_SCROLL_TO_SECTION" && msg.section) {
+        const sec = document.querySelector(`[data-cms-section="${msg.section}"]`);
+        sec?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (msg.type === "CMS_PREVIEW_STATE_BADGE" && msg.uf) {
+        const sec = document.getElementById("presenca");
+        sec?.scrollIntoView({ behavior: "smooth", block: "center" });
+        document.querySelectorAll(".state-path").forEach((p) => p.classList.remove("is-selected"));
+        document
+          .querySelectorAll(".logo-badge")
+          .forEach((b) => b.classList.remove("is-selected", "is-visible"));
+        const pathEl = document.getElementById(msg.uf);
+        const badgeEl = document.querySelector(`.logo-badge[data-state="${msg.uf}"]`);
+        if (pathEl && pathEl.getAttribute("data-presence") === "true") {
+          pathEl.classList.add("is-selected");
+          badgeEl?.classList.add("is-selected", "is-visible");
+        }
+      }
+    });
+
+    const notifyReady = () => {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: "CMS_PREVIEW_READY" }, "*");
+      }
+    };
+
+    notifyReady();
+    let retries = 0;
+    const handshakeTimer = setInterval(() => {
+      if (handshakeAcked || retries >= 15) {
+        clearInterval(handshakeTimer);
+        return;
+      }
+      retries++;
+      notifyReady();
+    }, 400);
+  }
+</script>

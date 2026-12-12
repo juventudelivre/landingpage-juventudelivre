@@ -1,63 +1,73 @@
 ---
-const diretores = [
-  { 
-    pos: "01", 
-    role: "Diretor de Operações", 
-    name: "Ivson Filho", 
-    img: "/Diretoria-Plena/Ivson-Filho-Diretor-de-Operações.webp", 
-    desc: "Coordena a estrutura operacional nacional, garantindo a eficiência das ações e o alinhamento logístico da Juventude Livre em todo o país." 
-  },
-  { 
-    pos: "02", 
-    role: "Líder Nacional Universitário", 
-    name: "Arthur Sarrassini", 
-    img: "/Diretoria-Plena/Arthur-Sarrassini-Diretor-Nacional-Secundarista.webp", 
-    desc: "Representa, articula e mobiliza os estudantes de ensino superior, defendendo a liberdade e a autonomia estudantil nas universidades, coordenando as disputas de C.As, D.As e DCEs." 
-  },
-  { 
-    pos: "03", 
-    role: "Diretor de Formação Política", 
-    name: "Yan Chagas", 
-    img: "/Diretoria-Plena/Yan-Chagas-Diretor-de-Formação-Política.webp", 
-    desc: "Desenvolve o programa de capacitação contínua, garantindo a solidez teórica e preparando as novas lideranças do movimento." 
-  },
-  { 
-    pos: "04", 
-    role: "Diretor de Comunicações", 
-    name: "Vitor Braga", 
-    img: "/Diretoria-Plena/Diretor-de-Comunicação-Vitor-Braga.webp", 
-    desc: "Lidera a estratégia de comunicação digital, produzindo conteúdos que expõem a hipocrisia da extrema-esquerda dentro do movimento estudantil brasileiro." 
-  }
-];
+import {
+  DEFAULT_LANDING_CONTENT,
+  type LandingPlenaConfig,
+} from "../data/landingDefaults";
+
+interface Props {
+  config?: LandingPlenaConfig;
+}
+
+const { config = DEFAULT_LANDING_CONTENT.plena } = Astro.props;
+const diretores = config.members;
 ---
 
-<section id="diretoria-plena" class="mesa-section relative z-10 w-full overflow-hidden">
+<section
+  id="diretoria-plena"
+  class="mesa-section relative z-10 w-full overflow-hidden"
+  data-cms-section="plena"
+>
   <div class="section-container mesa-content relative mx-auto z-10">
     <!-- Cabeçalho -->
     <div class="flex flex-col items-center text-center mb-16 md:mb-24 reveal" data-reveal>
       <div class="flex items-center gap-3 mb-4">
-        <span class="eyebrow">GESTÃO 2025/2026</span>
+        <span
+          class="eyebrow"
+          data-cms-field="plena.eyebrow"
+          data-cms-label="Gestão (Diretoria Plena)"
+        >{config.eyebrow}</span>
         <div class="accent-line"></div>
       </div>
       <h2 class="title">
-        DIRETORIA <span class="title-highlight">/</span> <span class="title-highlight">PLENA</span>
+        <span
+          data-cms-field="plena.title_prefix"
+          data-cms-label="Título Parte 1 (Diretoria Plena)"
+        >{config.title_prefix}</span>{" "}
+        <span class="title-highlight">/</span>{" "}
+        <span
+          class="title-highlight"
+          data-cms-field="plena.title_highlight"
+          data-cms-label="Título Parte 2 (Diretoria Plena)"
+        >{config.title_highlight}</span>
       </h2>
-      <p class="text-text-muted text-sm md:text-base leading-relaxed max-w-2xl mt-6">
-       A Diretoria Plena é o corpo executivo responsável por operacionalizar as estratégias da Juventude Livre em todo o território nacional. Através de lideranças dedicadas, coordenamos a expansão nas escolas e universidades, garantindo a solidez da formação política, a eficiência operacional e o impacto da nossa comunicação na defesa incansável da liberdade.
+      <p
+        class="text-text-muted text-sm md:text-base leading-relaxed max-w-2xl mt-6"
+        data-cms-field="plena.description"
+        data-cms-label="Descrição (Diretoria Plena)"
+      >
+       {config.description}
       </p>
     </div>
 
     <!-- Grid de membros (4 colunas desktop, 2 mobile) -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full max-w-[1000px] mx-auto">
+    <div
+      id="plena-members-grid"
+      class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full max-w-[1000px] mx-auto"
+    >
       {diretores.map((member, index) => (
-        <div class={`reveal reveal-d${index + 1}`} data-reveal>
+        <div class={`reveal reveal-d${Math.min(index + 1, 5)}`} data-reveal>
           <div class="card-shell h-full">
             <div class="card-core overflow-hidden group h-full">
-               <div class="secondary-img-container relative">
+               <div
+                 class="secondary-img-container relative"
+                 data-cms-media={`plena.members.${index}.img`}
+                 data-cms-label={`Foto: ${member.name}`}
+               >
                   {member.img ? (
                     <img 
                       src={member.img} 
-                      alt={member.name} 
+                      alt={member.name}
+                      data-cms-img-target={`plena.members.${index}.img`}
                       class="member-img absolute inset-0 w-full h-full object-cover object-top" 
                       loading="lazy" 
                       width="220"
@@ -70,15 +80,26 @@ const diretores = [
                       </svg>
                     </div>
                   )}
-                  <!-- Hover Description Overlay -->
                   <div class="member-desc-overlay">
-                    <p class="desc-text">{member.desc}</p>
+                    <p
+                      class="desc-text"
+                      data-cms-field={`plena.members.${index}.desc`}
+                      data-cms-label={`Bio: ${member.name}`}
+                    >{member.desc}</p>
                   </div>
                </div>
                <div class="card-info flex-grow relative z-10">
                   <span class="card-number">{member.pos}</span>
-                  <div class="card-position">{member.role}</div>
-                  <div class="card-name">{member.name}</div>
+                  <div
+                    class="card-position"
+                    data-cms-field={`plena.members.${index}.role`}
+                    data-cms-label={`Cargo (#${member.pos})`}
+                  >{member.role}</div>
+                  <div
+                    class="card-name"
+                    data-cms-field={`plena.members.${index}.name`}
+                    data-cms-label={`Nome (#${member.pos})`}
+                  >{member.name}</div>
                </div>
             </div>
           </div>
@@ -88,18 +109,18 @@ const diretores = [
   </div>
 </section>
 
-<style>
-  .mesa-section {
+<style is:global>
+  #diretoria-plena.mesa-section {
     background-color: var(--color-bg);
     padding: 48px 20px 112px 20px;
   }
   @media (max-width: 700px) {
-    .mesa-section {
+    #diretoria-plena.mesa-section {
       padding: 48px 20px;
     }
   }
 
-  .mesa-section::before {
+  #diretoria-plena.mesa-section::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -111,13 +132,13 @@ const diretores = [
     z-index: 0;
   }
 
-  .accent-line {
+  #diretoria-plena .accent-line {
     width: 40px;
     height: 1px;
     background-color: var(--color-accent);
   }
 
-  .eyebrow {
+  #diretoria-plena .eyebrow {
     font-family: var(--font-heading);
     font-size: 13px;
     letter-spacing: 0.18em;
@@ -125,29 +146,29 @@ const diretores = [
     text-transform: uppercase;
   }
 
-  .title {
+  #diretoria-plena .title {
     font-family: var(--font-heading);
     font-size: clamp(52px, 8vw, 88px);
     line-height: 0.9;
     color: #f0f0f0;
     text-transform: uppercase;
   }
-  .title-highlight {
+  #diretoria-plena .title-highlight {
     color: var(--color-accent);
   }
 
-  .card-shell {
+  #diretoria-plena .card-shell {
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 4px;
     padding: 3px;
     transition: border-color 0.7s cubic-bezier(0.32, 0.72, 0, 1);
   }
-  .card-shell:hover {
+  #diretoria-plena .card-shell:hover {
     border-color: rgba(230, 192, 0, 0.2);
   }
 
-  .card-core {
+  #diretoria-plena .card-core {
     background-color: #161616;
     border-radius: 3px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
@@ -155,25 +176,25 @@ const diretores = [
     display: flex;
     flex-direction: column;
   }
-  .card-shell:hover .card-core {
+  #diretoria-plena .card-shell:hover .card-core {
     background-color: #1c1c1c;
   }
 
-  .secondary-img-container {
+  #diretoria-plena .secondary-img-container {
     aspect-ratio: 3 / 4;
     width: 100%;
     background-color: #111;
   }
 
-  .member-img {
+  #diretoria-plena .member-img {
     filter: grayscale(30%) contrast(1.05);
     transition: filter 0.7s cubic-bezier(0.32, 0.72, 0, 1);
   }
-  .card-shell:hover .member-img {
+  #diretoria-plena .card-shell:hover .member-img {
     filter: grayscale(0%) contrast(1.1);
   }
 
-  .member-desc-overlay {
+  #diretoria-plena .member-desc-overlay {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -186,12 +207,12 @@ const diretores = [
     pointer-events: none;
     z-index: 20;
   }
-  .card-shell:hover .member-desc-overlay {
+  #diretoria-plena .card-shell:hover .member-desc-overlay {
     opacity: 1;
     transform: translateY(0);
   }
 
-  .desc-text {
+  #diretoria-plena .desc-text {
     font-family: var(--font-body);
     font-size: 11px;
     line-height: 1.5;
@@ -199,17 +220,17 @@ const diretores = [
     font-weight: 500;
   }
 
-  .card-info {
+  #diretoria-plena .card-info {
     padding: 12px;
     background-color: #161616;
     transition: background-color 0.7s cubic-bezier(0.32, 0.72, 0, 1);
     overflow: hidden;
   }
-  .card-shell:hover .card-info {
+  #diretoria-plena .card-shell:hover .card-info {
     background-color: #1c1c1c;
   }
 
-  .card-number {
+  #diretoria-plena .card-number {
     position: absolute;
     bottom: -12px;
     right: -4px;
@@ -220,7 +241,7 @@ const diretores = [
     pointer-events: none;
   }
 
-  .card-position {
+  #diretoria-plena .card-position {
     font-family: var(--font-heading);
     color: var(--color-accent);
     font-size: 13px;
@@ -228,7 +249,7 @@ const diretores = [
     margin-bottom: 2px;
   }
 
-  .card-name {
+  #diretoria-plena .card-name {
     font-family: var(--font-heading);
     color: #fff;
     font-size: 18px;
@@ -236,27 +257,26 @@ const diretores = [
   }
 
   @media (max-width: 768px) {
-    .grid .member-desc-overlay {
+    #diretoria-plena .grid .member-desc-overlay {
       padding: 16px 10px 8px 10px;
     }
-    .grid .desc-text {
+    #diretoria-plena .grid .desc-text {
       font-size: 9.5px;
       line-height: 1.35;
     }
-    .card-info {
+    #diretoria-plena .card-info {
       padding: 10px;
     }
-    .card-name {
+    #diretoria-plena .card-name {
       font-size: 16px;
     }
-    .card-position {
+    #diretoria-plena .card-position {
       font-size: 11px;
     }
-    .card-number {
+    #diretoria-plena .card-number {
       font-size: 56px;
       bottom: -8px;
       right: -2px;
     }
   }
 </style>
-
