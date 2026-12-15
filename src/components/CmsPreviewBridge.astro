@@ -3,7 +3,14 @@
 ---
 
 <script>
-  import { formatInlineMarkdown, type LandingContent } from "../data/landingDefaults";
+  import {
+    formatInlineMarkdown,
+    getResolvedNavLinks,
+    normalizeExternalUrl,
+    type CustomSection,
+    type LandingContent,
+    type PageSectionItem,
+  } from "../data/landingDefaults";
 
   const params = new URLSearchParams(window.location.search);
   const isCmsPreview = params.get("cms_preview") === "1";
@@ -373,8 +380,282 @@
         .join("");
     };
 
+    const renderCustomSectionHtml = (meta: PageSectionItem, section: CustomSection): string => {
+      const prefix = `custom_sections.${meta.id}`;
+      const members = section.members || [];
+      const cards = section.cards || [];
+      const photos = section.photos || [];
+      const ctaHref = normalizeExternalUrl(section.cta_link || "");
+      const extAttrs = /^https?:\/\//i.test(ctaHref)
+        ? `target="_blank" rel="noopener noreferrer"`
+        : "";
+
+      if (section.type === "team") {
+        return `
+        <section id="${escapeHtml(meta.anchor)}" class="custom-team-section relative z-10 w-full overflow-hidden" data-cms-section="${escapeHtml(meta.id)}">
+          <div class="section-container relative mx-auto z-10">
+            <div class="flex flex-col items-center text-center mb-16 md:mb-24 reveal is-revealed">
+              <div class="flex items-center gap-3 mb-4 ${section.eyebrow ? "" : "hidden"}">
+                <span class="custom-eyebrow" data-cms-field="${prefix}.eyebrow" data-cms-label="Tag Superior">${escapeHtml(section.eyebrow)}</span>
+                <div class="accent-line"></div>
+              </div>
+              <h2 class="custom-title">
+                <span data-cms-field="${prefix}.title_prefix" data-cms-label="Título Parte 1">${escapeHtml(section.title_prefix)}</span>
+                <span class="text-accent" data-cms-field="${prefix}.title_highlight" data-cms-label="Título Destaque">${escapeHtml(section.title_highlight)}</span>
+              </h2>
+              <p class="text-text-muted text-sm md:text-base leading-relaxed max-w-2xl mt-6 ${section.description ? "" : "hidden"}" data-cms-field="${prefix}.description" data-cms-label="Descrição">${escapeHtml(section.description)}</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full max-w-[1000px] mx-auto">
+              ${members.map((m, idx) => `
+                <div class="reveal is-revealed">
+                  <div class="custom-team-card-shell h-full">
+                    <div class="custom-team-card-core overflow-hidden group h-full">
+                      <div class="custom-team-img-box relative" data-cms-media="${prefix}.members.${idx}.img" data-cms-label="Foto: ${escapeHtml(m.name)}">
+                        <img src="${escapeHtml(m.img || "/logo-lamparina.webp")}" alt="${escapeHtml(m.name)}" data-cms-img-target="${prefix}.members.${idx}.img" class="custom-team-member-img absolute inset-0 w-full h-full object-cover object-top" />
+                        <div class="custom-team-desc-overlay">
+                          <p class="custom-team-desc-text" data-cms-field="${prefix}.members.${idx}.desc" data-cms-label="Descrição: ${escapeHtml(m.name)}">${escapeHtml(m.desc)}</p>
+                        </div>
+                      </div>
+                      <div class="custom-team-info flex-grow relative z-10">
+                        <span class="custom-team-number">${escapeHtml(m.pos)}</span>
+                        <div class="custom-team-role" data-cms-field="${prefix}.members.${idx}.role" data-cms-label="Cargo">${escapeHtml(m.role)}</div>
+                        <div class="custom-team-name" data-cms-field="${prefix}.members.${idx}.name" data-cms-label="Nome">${escapeHtml(m.name)}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>`;
+      }
+
+      if (section.type === "text_image") {
+        const isLeft = section.image_side === "left";
+        return `
+        <section id="${escapeHtml(meta.anchor)}" class="relative py-24 md:py-32 overflow-hidden bg-bg border-t border-white/5" data-cms-section="${escapeHtml(meta.id)}">
+          <div class="section-container relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              <div class="lg:col-span-6 space-y-6 ${isLeft ? "lg:order-2" : ""}">
+                <div>
+                  <span class="inline-block px-3 py-1 border border-accent/20 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/5" data-cms-field="${prefix}.eyebrow" data-cms-label="Tag Superior">${escapeHtml(section.eyebrow)}</span>
+                </div>
+                <h2 class="font-heading text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                  <span data-cms-field="${prefix}.title_prefix" data-cms-label="Título Parte 1">${escapeHtml(section.title_prefix)}</span>
+                  <span class="text-accent" data-cms-field="${prefix}.title_highlight" data-cms-label="Título Destaque">${escapeHtml(section.title_highlight)}</span>
+                </h2>
+                <div class="accent-line"></div>
+                <p class="text-text-muted text-base md:text-[1.0625rem] leading-[1.75]" data-cms-field="${prefix}.description" data-cms-markdown="true" data-cms-label="Texto Principal">${formatInlineMarkdown(section.description || "")}</p>
+                ${section.cta_text ? `
+                  <div class="pt-2">
+                    <a href="${escapeHtml(ctaHref || "#")}" ${extAttrs} class="inline-flex items-center gap-3 pl-7 pr-3 py-3 bg-accent text-bg font-bold text-sm rounded-full hover:bg-accent-hover transition-all duration-300 shadow-[0_0_40px_rgba(230,192,0,0.18)]">
+                      <span data-cms-field="${prefix}.cta_text" data-cms-label="Texto do Botão">${escapeHtml(section.cta_text)}</span>
+                      <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center">↗</span>
+                    </a>
+                  </div>` : ""}
+              </div>
+              <div class="lg:col-span-6 ${isLeft ? "lg:order-1" : ""}">
+                <div class="relative rounded-2xl p-1.5 border border-white/10 bg-[#141414] shadow-[0_20px_60px_rgba(0,0,0,0.65)]">
+                  <div class="relative overflow-hidden rounded-xl aspect-[16/11] bg-[#0a0a0a]" data-cms-media="${prefix}.image" data-cms-label="Imagem da Seção">
+                    <img src="${escapeHtml(section.image || "/img/history/IMG_9972.webp")}" alt="${escapeHtml(section.title_prefix)}" data-cms-img-target="${prefix}.image" class="w-full h-full object-cover" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+      }
+
+      if (section.type === "cards") {
+        return `
+        <section id="${escapeHtml(meta.anchor)}" class="relative py-24 md:py-32 overflow-hidden bg-[#070709] border-t border-white/5" data-cms-section="${escapeHtml(meta.id)}">
+          <div class="section-container relative z-10">
+            <div class="max-w-3xl mb-14">
+              ${section.eyebrow ? `<span class="inline-block px-3 py-1 border border-accent/20 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/5 mb-5" data-cms-field="${prefix}.eyebrow" data-cms-label="Tag Superior">${escapeHtml(section.eyebrow)}</span>` : ""}
+              <h2 class="font-heading text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95] mb-5">
+                <span data-cms-field="${prefix}.title_prefix" data-cms-label="Título Parte 1">${escapeHtml(section.title_prefix)}</span>
+                <span class="text-accent" data-cms-field="${prefix}.title_highlight" data-cms-label="Título Destaque">${escapeHtml(section.title_highlight)}</span>
+              </h2>
+              <div class="accent-line mb-6"></div>
+              ${section.description ? `<p class="text-text-muted text-sm md:text-base leading-relaxed" data-cms-field="${prefix}.description" data-cms-label="Descrição">${escapeHtml(section.description)}</p>` : ""}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${cards.map((c, idx) => `
+                <div class="card-shell h-full">
+                  <div class="card-core h-full flex flex-col overflow-hidden">
+                    ${c.img ? `<div class="w-full h-40 relative overflow-hidden flex-shrink-0" data-cms-media="${prefix}.cards.${idx}.img" data-cms-label="Imagem Card ${idx + 1}"><img src="${escapeHtml(c.img)}" alt="${escapeHtml(c.title)}" data-cms-img-target="${prefix}.cards.${idx}.img" class="w-full h-full object-cover" /></div>` : ""}
+                    <div class="p-7 flex-grow flex flex-col gap-3">
+                      <h3 class="font-heading text-2xl text-white tracking-wide" data-cms-field="${prefix}.cards.${idx}.title" data-cms-label="Título Card ${idx + 1}">${escapeHtml(c.title)}</h3>
+                      <p class="text-sm text-text-muted leading-relaxed" data-cms-field="${prefix}.cards.${idx}.desc" data-cms-label="Descrição Card ${idx + 1}">${escapeHtml(c.desc)}</p>
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>`;
+      }
+
+      if (section.type === "banner_cta") {
+        return `
+        <section id="${escapeHtml(meta.anchor)}" class="relative py-24 md:py-32 overflow-hidden bg-bg border-t border-white/5" data-cms-section="${escapeHtml(meta.id)}">
+          <div class="absolute inset-0 pointer-events-none" data-cms-media="${prefix}.image" data-cms-label="Imagem de Fundo do Banner">
+            ${section.image ? `<img src="${escapeHtml(section.image)}" alt="" data-cms-img-target="${prefix}.image" class="w-full h-full object-cover opacity-30" />` : ""}
+            <div class="absolute inset-0 bg-gradient-to-t from-bg via-bg/80 to-bg/60"></div>
+          </div>
+          <div class="section-container relative z-10 text-center max-w-3xl mx-auto space-y-6">
+            ${section.eyebrow ? `<span class="inline-block px-3.5 py-1 border border-accent/25 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/10" data-cms-field="${prefix}.eyebrow" data-cms-label="Tag Superior">${escapeHtml(section.eyebrow)}</span>` : ""}
+            <h2 class="font-heading text-5xl sm:text-6xl lg:text-7xl text-white leading-[0.95]">
+              <span data-cms-field="${prefix}.title_prefix" data-cms-label="Título Parte 1">${escapeHtml(section.title_prefix)}</span>
+              <span class="text-accent" data-cms-field="${prefix}.title_highlight" data-cms-label="Título Destaque">${escapeHtml(section.title_highlight)}</span>
+            </h2>
+            ${section.description ? `<p class="text-text-muted text-base md:text-lg leading-relaxed max-w-2xl mx-auto" data-cms-field="${prefix}.description" data-cms-label="Descrição">${escapeHtml(section.description)}</p>` : ""}
+            ${section.cta_text ? `
+              <div class="pt-3">
+                <a href="${escapeHtml(ctaHref || "#")}" ${extAttrs} class="inline-flex items-center gap-3 pl-8 pr-3.5 py-3.5 bg-accent text-bg font-bold text-sm rounded-full hover:bg-accent-hover transition-all duration-300 shadow-[0_0_50px_rgba(230,192,0,0.22)]">
+                  <span data-cms-field="${prefix}.cta_text" data-cms-label="Texto do Botão">${escapeHtml(section.cta_text)}</span>
+                  <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center">↗</span>
+                </a>
+              </div>` : ""}
+          </div>
+        </section>`;
+      }
+
+      // gallery
+      return `
+      <section id="${escapeHtml(meta.anchor)}" class="relative py-24 md:py-32 overflow-hidden bg-bg border-t border-white/5" data-cms-section="${escapeHtml(meta.id)}">
+        <div class="section-container relative z-10">
+          <div class="text-center max-w-3xl mx-auto mb-14">
+            ${section.eyebrow ? `<span class="inline-block px-3 py-1 border border-accent/20 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/5 mb-5" data-cms-field="${prefix}.eyebrow" data-cms-label="Tag Superior">${escapeHtml(section.eyebrow)}</span>` : ""}
+            <h2 class="font-heading text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95] mb-4">
+              <span data-cms-field="${prefix}.title_prefix" data-cms-label="Título Parte 1">${escapeHtml(section.title_prefix)}</span>
+              <span class="text-accent" data-cms-field="${prefix}.title_highlight" data-cms-label="Título Destaque">${escapeHtml(section.title_highlight)}</span>
+            </h2>
+            <div class="accent-line mx-auto mb-5"></div>
+            ${section.description ? `<p class="text-text-muted text-sm md:text-base leading-relaxed" data-cms-field="${prefix}.description" data-cms-label="Descrição">${escapeHtml(section.description)}</p>` : ""}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${photos.map((p, idx) => `
+              <div class="card-shell overflow-hidden">
+                <div class="card-core relative overflow-hidden aspect-[4/3] group" data-cms-media="${prefix}.photos.${idx}.img" data-cms-label="Foto ${idx + 1}">
+                  <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.caption || `Foto ${idx + 1}`)}" data-cms-img-target="${prefix}.photos.${idx}.img" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  ${p.caption ? `<div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent"><p class="text-xs text-white/90 font-medium" data-cms-field="${prefix}.photos.${idx}.caption" data-cms-label="Legenda Foto ${idx + 1}">${escapeHtml(p.caption)}</p></div>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </section>`;
+    };
+
+    const syncNavigationLinks = (content: LandingContent) => {
+      const links = getResolvedNavLinks(content);
+      const desktopList = document.getElementById("navbar-desktop-links");
+      if (desktopList) {
+        desktopList.innerHTML = links
+          .map(
+            (l) =>
+              `<li class="shrink-0"><a href="${escapeHtml(l.href)}"${l.external ? ' target="_blank" rel="noopener noreferrer"' : ""} class="nav-link whitespace-nowrap">${escapeHtml(l.label)}</a></li>`,
+          )
+          .join("");
+      }
+
+      const mobileList = document.getElementById("navbar-mobile-links");
+      if (mobileList) {
+        mobileList.innerHTML = links
+          .map(
+            (l) =>
+              `<a href="${escapeHtml(l.href)}"${l.external ? ' target="_blank" rel="noopener noreferrer"' : ""} class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300">${escapeHtml(l.label)}</a>`,
+          )
+          .join("");
+      }
+
+      const footerList = document.getElementById("footer-nav-links");
+      if (footerList) {
+        footerList.innerHTML = links
+          .map(
+            (l) =>
+              `<a href="${escapeHtml(l.href)}"${l.external ? ' target="_blank" rel="noopener noreferrer"' : ""} class="text-[0.9375rem] text-text-muted hover:text-accent transition-colors duration-300">${escapeHtml(l.label)}</a>`,
+          )
+          .join("");
+      }
+    };
+
+    const syncSectionsOrderAndCustom = (content: LandingContent) => {
+      const root = document.getElementById("lp-sections-root");
+      if (!root) return;
+
+      const sections = content.sections || [];
+      const activeIds = new Set(sections.map((s) => s.id));
+
+      // Remove stale custom sections
+      root.querySelectorAll<HTMLElement>(":scope > [data-section-wrapper]").forEach((el) => {
+        const id = el.getAttribute("data-section-wrapper") || "";
+        if (!activeIds.has(id) && id.startsWith("custom-")) {
+          el.remove();
+        }
+      });
+
+      const currentOrder = Array.from(
+        root.querySelectorAll<HTMLElement>(":scope > [data-section-wrapper]"),
+      ).map((el) => el.getAttribute("data-section-wrapper"));
+      const targetOrder = sections.map((s) => s.id);
+      const orderChanged =
+        currentOrder.length !== targetOrder.length ||
+        currentOrder.some((id, idx) => id !== targetOrder[idx]);
+
+      for (const sec of sections) {
+        let wrapper = root.querySelector<HTMLElement>(
+          `:scope > [data-section-wrapper="${sec.id}"]`,
+        );
+
+        if (!wrapper && sec.kind === "custom" && content.custom_sections?.[sec.id]) {
+          wrapper = document.createElement("div");
+          wrapper.setAttribute("data-section-wrapper", sec.id);
+          root.appendChild(wrapper);
+        }
+        if (!wrapper) continue;
+
+        if (sec.kind === "custom" && content.custom_sections?.[sec.id]) {
+          const activeInside =
+            document.activeElement instanceof HTMLElement &&
+            wrapper.contains(document.activeElement) &&
+            document.activeElement.getAttribute("data-cms-editing") === "true";
+
+          if (!activeInside) {
+            const customData = content.custom_sections[sec.id];
+            const sig = JSON.stringify({ meta: sec, custom: customData });
+            if (wrapper.dataset.customSig !== sig) {
+              wrapper.dataset.customSig = sig;
+              wrapper.innerHTML = renderCustomSectionHtml(sec, customData);
+            }
+          }
+        }
+
+        const wasHidden = wrapper.classList.contains("hidden");
+        wrapper.classList.toggle("hidden", !sec.visible);
+        if (wasHidden && sec.visible && sec.id === "history") {
+          setTimeout(() => (window as any).__refreshHistoryTimeline?.(), 80);
+        }
+      }
+
+      if (orderChanged) {
+        for (const sec of sections) {
+          const wrapper = root.querySelector<HTMLElement>(
+            `:scope > [data-section-wrapper="${sec.id}"]`,
+          );
+          if (wrapper) root.appendChild(wrapper);
+        }
+        setTimeout(() => (window as any).__refreshHistoryTimeline?.(), 80);
+      }
+    };
+
     const applyContentUpdate = (content: LandingContent) => {
       lastContent = content;
+
+      // 0. Sync Navbar/Footer links and section ordering/visibility/custom blocks
+      syncNavigationLinks(content);
+      syncSectionsOrderAndCustom(content);
 
       // 1. Rebuild dynamic lists if item counts changed
       renderMesaMembers(content);
@@ -546,7 +827,9 @@
         }
         applyContentUpdate(msg.content as LandingContent);
       } else if (msg.type === "CMS_SCROLL_TO_SECTION" && msg.section) {
-        const sec = document.querySelector(`[data-cms-section="${msg.section}"]`);
+        const sec =
+          document.querySelector(`[data-cms-section="${msg.section}"]`) ||
+          document.querySelector(`[data-section-wrapper="${msg.section}"]`);
         sec?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (msg.type === "CMS_PREVIEW_STATE_BADGE" && msg.uf) {
         const sec = document.getElementById("presenca");

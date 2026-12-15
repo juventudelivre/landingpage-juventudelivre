@@ -5,6 +5,7 @@
    ========================================================================== */
 import {
   DEFAULT_LANDING_CONTENT,
+  normalizeExternalUrl,
   type LandingPresenceConfig,
 } from "../data/landingDefaults";
 
@@ -1568,16 +1569,29 @@ const initialStatesJson = JSON.stringify(config.states);
 
           <!-- Floating Logo Badges (all 27 states ready for dynamic toggle) -->
           <div id="presence-badges-container" class="absolute inset-0 pointer-events-none badges-container">
-            {config.states.map((st) => (
-              <div
-                class="logo-badge"
-                data-state={st.uf}
-                data-no-invert={st.noInvert ? "true" : "false"}
-                style={`left: ${st.left}; top: ${st.top};`}
-              >
-                <img src={st.logo} alt={st.name} width="160" height="80" loading="lazy" />
-              </div>
-            ))}
+            {config.states.map((st) => {
+              const normalizedLink = normalizeExternalUrl(st.link);
+              return (
+                <div
+                  class="logo-badge"
+                  data-state={st.uf}
+                  data-no-invert={st.noInvert ? "true" : "false"}
+                  style={`left: ${st.left}; top: ${st.top};`}
+                >
+                  <img src={st.logo} alt={st.name} width="160" height="80" loading="lazy" />
+                  <a
+                    class="badge-link-pill"
+                    href={normalizedLink || "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-has-link={normalizedLink ? "true" : "false"}
+                  >
+                    <span class="pill-desktop">Instagram ↗</span>
+                    <span class="pill-mobile">Abrir Instagram ↗</span>
+                  </a>
+                </div>
+              );
+            })}
           </div>
           <script is:inline define:vars={{ initialStatesJson }}>
             try {
@@ -1891,10 +1905,49 @@ const initialStatesJson = JSON.stringify(config.states);
   /* Selected State */
   :global(.logo-badge.is-selected) {
     opacity: 1 !important;
-    pointer-events: none !important;
+    pointer-events: auto !important;
     visibility: visible !important;
     transform: translate(-50%, calc(-100% - 16px)) scale(1.22) translateZ(60px) !important;
     z-index: 50 !important;
+  }
+
+  /* Instagram link pill floating above the white logo card */
+  :global(.badge-link-pill) {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #e6c000;
+    color: #0a0a0a;
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    text-decoration: none;
+    z-index: 60;
+    pointer-events: none;
+  }
+  :global(.badge-link-pill[data-has-link="false"]) {
+    display: none !important;
+  }
+  :global(.pill-mobile) {
+    display: none;
+  }
+  @media (hover: none), (max-width: 768px) {
+    :global(.pill-desktop) {
+      display: none;
+    }
+    :global(.pill-mobile) {
+      display: inline;
+    }
+    :global(.logo-badge.is-selected .badge-link-pill) {
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
   }
 
   /* Selected State Arrow Alignment and Logo Glow */
@@ -2039,6 +2092,14 @@ const initialStatesJson = JSON.stringify(config.states);
 </style>
 
 <script>
+  const normalizeStateUrl = (raw?: string): string => {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (s.startsWith("@")) return `https://instagram.com/${s.slice(1).replace(/^\/+/, "")}`;
+    if (s.startsWith("#") || s.startsWith("/") || /^https?:\/\//i.test(s)) return s;
+    return `https://${s}`;
+  };
+
   const getStateMap = (): Record<string, any> => {
     const list = (window as any).__presenceStatesList || [];
     const map: Record<string, any> = {};
@@ -2072,6 +2133,12 @@ const initialStatesJson = JSON.stringify(config.states);
           img.src = st.logo;
           img.alt = st.name || st.uf;
         }
+        const pill = badgeEl.querySelector(".badge-link-pill") as HTMLAnchorElement | null;
+        if (pill) {
+          const url = normalizeStateUrl(st.link);
+          pill.setAttribute("data-has-link", url ? "true" : "false");
+          pill.href = url || "#";
+        }
       }
     }
   };
@@ -2079,6 +2146,7 @@ const initialStatesJson = JSON.stringify(config.states);
   document.addEventListener("DOMContentLoaded", () => {
     const statePaths = document.querySelectorAll(".state-path");
     const logoBadges = document.querySelectorAll(".logo-badge");
+    let selectedStateId: string | null = null;
 
     function selectState(stateId: string | null) {
       if (!stateId) return;
@@ -2086,6 +2154,7 @@ const initialStatesJson = JSON.stringify(config.states);
       const data = stateMap[stateId];
       if (!data || !data.active) return;
 
+      selectedStateId = stateId;
       statePaths.forEach((p) => p.classList.remove("is-selected"));
       logoBadges.forEach((b) =>
         b.classList.remove("is-selected", "is-visible")
@@ -2105,6 +2174,7 @@ const initialStatesJson = JSON.stringify(config.states);
     }
 
     function resetSelection() {
+      selectedStateId = null;
       statePaths.forEach((p) => p.classList.remove("is-selected"));
       logoBadges.forEach((b) =>
         b.classList.remove("is-selected", "is-visible")
@@ -2165,6 +2235,15 @@ const initialStatesJson = JSON.stringify(config.states);
       }, 150);
     }
 
+    document.querySelectorAll(".badge-link-pill").forEach((pill) => {
+      pill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if ((window as any).__isCmsPreview) {
+          e.preventDefault();
+        }
+      });
+    });
+
     // Attach listeners to ALL 27 state paths (checking data-presence dynamically!)
     statePaths.forEach((path) => {
       const stateId = path.getAttribute("id");
@@ -2183,15 +2262,39 @@ const initialStatesJson = JSON.stringify(config.states);
       });
 
       path.addEventListener("click", () => {
-        if (path.getAttribute("data-presence") === "true") {
-          selectState(stateId);
+        if ((window as any).__isCmsPreview) {
+          if (path.getAttribute("data-presence") === "true") {
+            selectState(stateId);
+          }
+          if (window.parent !== window) {
+            window.parent.postMessage(
+              { type: "CMS_STATE_CLICKED", uf: stateId },
+              "*",
+            );
+          }
+          return;
         }
-        // In CMS preview mode, notify parent which state was clicked!
-        if ((window as any).__isCmsPreview && window.parent !== window) {
-          window.parent.postMessage(
-            { type: "CMS_STATE_CLICKED", uf: stateId },
-            "*",
-          );
+
+        const isActive = path.getAttribute("data-presence") === "true";
+        if (!isActive) return;
+
+        const stateMap = getStateMap();
+        const data = stateMap[stateId];
+        const linkUrl = normalizeStateUrl(data?.link);
+        const isTouch = window.matchMedia("(hover: none)").matches || window.innerWidth <= 768;
+
+        if (!isTouch) {
+          if (linkUrl) {
+            window.open(linkUrl, "_blank", "noopener,noreferrer");
+          } else {
+            selectState(stateId);
+          }
+        } else {
+          if (selectedStateId === stateId && linkUrl) {
+            window.open(linkUrl, "_blank", "noopener,noreferrer");
+          } else {
+            selectState(stateId);
+          }
         }
       });
     });

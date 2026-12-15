@@ -6,6 +6,7 @@ import FireflyBackground from "../components/FireflyBackground.astro";
 import CmsPreviewBridge from "../components/CmsPreviewBridge.astro";
 import {
   DEFAULT_LANDING_CONTENT,
+  getResolvedNavLinks,
   type LandingContent,
 } from "../data/landingDefaults";
 
@@ -20,6 +21,8 @@ const {
   title = content.seo.title,
   description = content.seo.description,
 } = Astro.props;
+
+const navLinks = getResolvedNavLinks(content);
 ---
 
 <!doctype html>
@@ -78,11 +81,11 @@ const {
   </head>
   <body class="min-h-screen bg-bg text-text">
     <FireflyBackground />
-    <Navbar config={content.navbar} />
+    <Navbar config={content.navbar} navLinks={navLinks} />
     <main>
       <slot />
     </main>
-    <Footer config={content.footer} />
+    <Footer config={content.footer} navLinks={navLinks} />
     <CmsPreviewBridge />
 
     <!-- Global scroll reveal observer -->

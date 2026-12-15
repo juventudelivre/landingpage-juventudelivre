@@ -1,0 +1,532 @@
+---
+import {
+  formatInlineMarkdown,
+  normalizeExternalUrl,
+  type CustomSection,
+  type PageSectionItem,
+} from "../data/landingDefaults";
+
+interface Props {
+  meta: PageSectionItem;
+  section: CustomSection;
+}
+
+const { meta, section } = Astro.props;
+const prefix = `custom_sections.${meta.id}`;
+const members = section.members || [];
+const cards = section.cards || [];
+const photos = section.photos || [];
+const ctaHref = normalizeExternalUrl(section.cta_link || "");
+---
+
+{section.type === "team" && (
+  <section
+    id={meta.anchor}
+    class="custom-team-section relative z-10 w-full overflow-hidden"
+    data-cms-section={meta.id}
+  >
+    <div class="section-container relative mx-auto z-10">
+      <div class="flex flex-col items-center text-center mb-16 md:mb-24 reveal" data-reveal>
+        {section.eyebrow && (
+          <div class="flex items-center gap-3 mb-4">
+            <span
+              class="custom-eyebrow"
+              data-cms-field={`${prefix}.eyebrow`}
+              data-cms-label="Tag Superior"
+            >{section.eyebrow}</span>
+            <div class="accent-line"></div>
+          </div>
+        )}
+        <h2 class="custom-title">
+          <span
+            data-cms-field={`${prefix}.title_prefix`}
+            data-cms-label="Título Parte 1"
+          >{section.title_prefix}</span>{" "}
+          <span
+            class="text-accent"
+            data-cms-field={`${prefix}.title_highlight`}
+            data-cms-label="Título Destaque"
+          >{section.title_highlight}</span>
+        </h2>
+        {section.description && (
+          <p
+            class="text-text-muted text-sm md:text-base leading-relaxed max-w-2xl mt-6"
+            data-cms-field={`${prefix}.description`}
+            data-cms-label="Descrição"
+          >
+            {section.description}
+          </p>
+        )}
+      </div>
+
+      <div
+        data-custom-grid={meta.id}
+        class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full max-w-[1000px] mx-auto"
+      >
+        {members.map((member, index) => (
+          <div class={`reveal reveal-d${Math.min(index + 1, 5)}`} data-reveal>
+            <div class="custom-team-card-shell h-full">
+              <div class="custom-team-card-core overflow-hidden group h-full">
+                <div
+                  class="custom-team-img-box relative"
+                  data-cms-media={`${prefix}.members.${index}.img`}
+                  data-cms-label={`Foto: ${member.name}`}
+                >
+                  {member.img ? (
+                    <img
+                      src={member.img}
+                      alt={member.name}
+                      data-cms-img-target={`${prefix}.members.${index}.img`}
+                      class="custom-team-member-img absolute inset-0 w-full h-full object-cover object-top"
+                      loading="lazy"
+                      width="220"
+                      height="293"
+                    />
+                  ) : (
+                    <div class="absolute inset-0 w-full h-full bg-[#111] flex items-center justify-center">
+                      <svg class="w-12 h-12 text-white/10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                      </svg>
+                    </div>
+                  )}
+                  <div class="custom-team-desc-overlay">
+                    <p
+                      class="custom-team-desc-text"
+                      data-cms-field={`${prefix}.members.${index}.desc`}
+                      data-cms-label={`Descrição: ${member.name}`}
+                    >{member.desc}</p>
+                  </div>
+                </div>
+                <div class="custom-team-info flex-grow relative z-10">
+                  <span class="custom-team-number">{member.pos}</span>
+                  <div
+                    class="custom-team-role"
+                    data-cms-field={`${prefix}.members.${index}.role`}
+                    data-cms-label={`Cargo (#${member.pos})`}
+                  >{member.role}</div>
+                  <div
+                    class="custom-team-name"
+                    data-cms-field={`${prefix}.members.${index}.name`}
+                    data-cms-label={`Nome (#${member.pos})`}
+                  >{member.name}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{section.type === "text_image" && (
+  <section
+    id={meta.anchor}
+    class="relative py-24 md:py-32 overflow-hidden bg-bg border-t border-white/5"
+    data-cms-section={meta.id}
+  >
+    <div class="section-container relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div class:list={["lg:col-span-6 space-y-6", { "lg:order-2": section.image_side === "left" }]}>
+          <div class="reveal" data-reveal>
+            <span
+              class="inline-block px-3 py-1 border border-accent/20 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/5"
+              data-cms-field={`${prefix}.eyebrow`}
+              data-cms-label="Tag Superior"
+            >
+              {section.eyebrow}
+            </span>
+          </div>
+          <h2 class="reveal reveal-d1 font-heading text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]" data-reveal>
+            <span
+              data-cms-field={`${prefix}.title_prefix`}
+              data-cms-label="Título Parte 1"
+            >{section.title_prefix}</span>{" "}
+            <span
+              class="text-accent"
+              data-cms-field={`${prefix}.title_highlight`}
+              data-cms-label="Título Destaque"
+            >{section.title_highlight}</span>
+          </h2>
+          <div class="reveal reveal-d2 accent-line" data-reveal aria-hidden="true"></div>
+          <p
+            class="reveal reveal-d2 text-text-muted text-base md:text-[1.0625rem] leading-[1.75]"
+            data-reveal
+            data-cms-field={`${prefix}.description`}
+            data-cms-markdown="true"
+            data-cms-label="Texto Principal"
+            set:html={formatInlineMarkdown(section.description || "")}
+          />
+          {section.cta_text && (
+            <div class="reveal reveal-d3 pt-2" data-reveal>
+              <a
+                href={ctaHref || "#"}
+                data-cms-href={`${prefix}.cta_link`}
+                target={/^https?:\/\//i.test(ctaHref) ? "_blank" : undefined}
+                rel={/^https?:\/\//i.test(ctaHref) ? "noopener noreferrer" : undefined}
+                class="inline-flex items-center gap-3 pl-7 pr-3 py-3 bg-accent text-bg font-bold text-sm rounded-full hover:bg-accent-hover transition-all duration-300 shadow-[0_0_40px_rgba(230,192,0,0.18)]"
+              >
+                <span
+                  data-cms-field={`${prefix}.cta_text`}
+                  data-cms-label="Texto do Botão"
+                >{section.cta_text}</span>
+                <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"></path>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          )}
+        </div>
+
+        <div class:list={["lg:col-span-6", { "lg:order-1": section.image_side === "left" }]}>
+          <div class="relative rounded-2xl p-1.5 border border-white/10 bg-[#141414] shadow-[0_20px_60px_rgba(0,0,0,0.65)] reveal" data-reveal>
+            <div class="absolute -inset-4 bg-accent/[0.06] blur-3xl rounded-full pointer-events-none" aria-hidden="true"></div>
+            <div
+              class="relative overflow-hidden rounded-xl aspect-[16/11] bg-[#0a0a0a]"
+              data-cms-media={`${prefix}.image`}
+              data-cms-label="Imagem da Seção"
+            >
+              <img
+                src={section.image || "/img/history/IMG_9972.webp"}
+                alt={section.title_prefix}
+                data-cms-img-target={`${prefix}.image`}
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+{section.type === "cards" && (
+  <section
+    id={meta.anchor}
+    class="relative py-24 md:py-32 overflow-hidden bg-[#070709] border-t border-white/5"
+    data-cms-section={meta.id}
+  >
+    <div class="section-container relative z-10">
+      <div class="max-w-3xl mb-14 reveal" data-reveal>
+        {section.eyebrow && (
+          <span
+            class="inline-block px-3 py-1 border border-accent/20 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/5 mb-5"
+            data-cms-field={`${prefix}.eyebrow`}
+            data-cms-label="Tag Superior"
+          >{section.eyebrow}</span>
+        )}
+        <h2 class="font-heading text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95] mb-5">
+          <span
+            data-cms-field={`${prefix}.title_prefix`}
+            data-cms-label="Título Parte 1"
+          >{section.title_prefix}</span>{" "}
+          <span
+            class="text-accent"
+            data-cms-field={`${prefix}.title_highlight`}
+            data-cms-label="Título Destaque"
+          >{section.title_highlight}</span>
+        </h2>
+        <div class="accent-line mb-6" aria-hidden="true"></div>
+        {section.description && (
+          <p
+            class="text-text-muted text-sm md:text-base leading-relaxed"
+            data-cms-field={`${prefix}.description`}
+            data-cms-label="Descrição"
+          >{section.description}</p>
+        )}
+      </div>
+
+      <div
+        data-custom-grid={meta.id}
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        {cards.map((card, idx) => (
+          <div class={`reveal reveal-d${Math.min(idx + 1, 4)}`} data-reveal>
+            <div class="card-shell h-full">
+              <div class="card-core h-full flex flex-col overflow-hidden">
+                {card.img && (
+                  <div
+                    class="w-full h-40 relative overflow-hidden flex-shrink-0"
+                    data-cms-media={`${prefix}.cards.${idx}.img`}
+                    data-cms-label={`Imagem Card ${idx + 1}`}
+                  >
+                    <img
+                      src={card.img}
+                      alt={card.title}
+                      data-cms-img-target={`${prefix}.cards.${idx}.img`}
+                      class="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                <div class="p-7 flex-grow flex flex-col gap-3">
+                  <h3
+                    class="font-heading text-2xl text-white tracking-wide"
+                    data-cms-field={`${prefix}.cards.${idx}.title`}
+                    data-cms-label={`Título Card ${idx + 1}`}
+                  >{card.title}</h3>
+                  <p
+                    class="text-sm text-text-muted leading-relaxed"
+                    data-cms-field={`${prefix}.cards.${idx}.desc`}
+                    data-cms-label={`Descrição Card ${idx + 1}`}
+                  >{card.desc}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{section.type === "banner_cta" && (
+  <section
+    id={meta.anchor}
+    class="relative py-24 md:py-32 overflow-hidden bg-bg border-t border-white/5"
+    data-cms-section={meta.id}
+  >
+    <div
+      class="absolute inset-0 pointer-events-none"
+      data-cms-media={`${prefix}.image`}
+      data-cms-label="Imagem de Fundo do Banner"
+    >
+      {section.image && (
+        <img
+          src={section.image}
+          alt=""
+          data-cms-img-target={`${prefix}.image`}
+          class="w-full h-full object-cover opacity-30"
+          loading="lazy"
+        />
+      )}
+      <div class="absolute inset-0 bg-gradient-to-t from-bg via-bg/80 to-bg/60"></div>
+    </div>
+
+    <div class="section-container relative z-10 text-center max-w-3xl mx-auto space-y-6 reveal" data-reveal>
+      {section.eyebrow && (
+        <span
+          class="inline-block px-3.5 py-1 border border-accent/25 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/10"
+          data-cms-field={`${prefix}.eyebrow`}
+          data-cms-label="Tag Superior"
+        >{section.eyebrow}</span>
+      )}
+      <h2 class="font-heading text-5xl sm:text-6xl lg:text-7xl text-white leading-[0.95]">
+        <span
+          data-cms-field={`${prefix}.title_prefix`}
+          data-cms-label="Título Parte 1"
+        >{section.title_prefix}</span>{" "}
+        <span
+          class="text-accent"
+          data-cms-field={`${prefix}.title_highlight`}
+          data-cms-label="Título Destaque"
+        >{section.title_highlight}</span>
+      </h2>
+      {section.description && (
+        <p
+          class="text-text-muted text-base md:text-lg leading-relaxed max-w-2xl mx-auto"
+          data-cms-field={`${prefix}.description`}
+          data-cms-label="Descrição"
+        >{section.description}</p>
+      )}
+      {section.cta_text && (
+        <div class="pt-3">
+          <a
+            href={ctaHref || "#"}
+            data-cms-href={`${prefix}.cta_link`}
+            target={/^https?:\/\//i.test(ctaHref) ? "_blank" : undefined}
+            rel={/^https?:\/\//i.test(ctaHref) ? "noopener noreferrer" : undefined}
+            class="inline-flex items-center gap-3 pl-8 pr-3.5 py-3.5 bg-accent text-bg font-bold text-sm rounded-full hover:bg-accent-hover transition-all duration-300 shadow-[0_0_50px_rgba(230,192,0,0.22)]"
+          >
+            <span
+              data-cms-field={`${prefix}.cta_text`}
+              data-cms-label="Texto do Botão"
+            >{section.cta_text}</span>
+            <span class="w-8 h-8 rounded-full bg-black/15 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{section.type === "gallery" && (
+  <section
+    id={meta.anchor}
+    class="relative py-24 md:py-32 overflow-hidden bg-bg border-t border-white/5"
+    data-cms-section={meta.id}
+  >
+    <div class="section-container relative z-10">
+      <div class="text-center max-w-3xl mx-auto mb-14 reveal" data-reveal>
+        {section.eyebrow && (
+          <span
+            class="inline-block px-3 py-1 border border-accent/20 rounded-full text-[10px] font-semibold tracking-[0.2em] uppercase text-accent bg-accent/5 mb-5"
+            data-cms-field={`${prefix}.eyebrow`}
+            data-cms-label="Tag Superior"
+          >{section.eyebrow}</span>
+        )}
+        <h2 class="font-heading text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95] mb-4">
+          <span
+            data-cms-field={`${prefix}.title_prefix`}
+            data-cms-label="Título Parte 1"
+          >{section.title_prefix}</span>{" "}
+          <span
+            class="text-accent"
+            data-cms-field={`${prefix}.title_highlight`}
+            data-cms-label="Título Destaque"
+          >{section.title_highlight}</span>
+        </h2>
+        <div class="accent-line mx-auto mb-5" aria-hidden="true"></div>
+        {section.description && (
+          <p
+            class="text-text-muted text-sm md:text-base leading-relaxed"
+            data-cms-field={`${prefix}.description`}
+            data-cms-label="Descrição"
+          >{section.description}</p>
+        )}
+      </div>
+
+      <div
+        data-custom-grid={meta.id}
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        {photos.map((photo, idx) => (
+          <div class={`reveal reveal-d${Math.min(idx + 1, 4)}`} data-reveal>
+            <div class="card-shell overflow-hidden">
+              <div
+                class="card-core relative overflow-hidden aspect-[4/3] group"
+                data-cms-media={`${prefix}.photos.${idx}.img`}
+                data-cms-label={`Foto ${idx + 1}`}
+              >
+                <img
+                  src={photo.img}
+                  alt={photo.caption || `Foto ${idx + 1}`}
+                  data-cms-img-target={`${prefix}.photos.${idx}.img`}
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                {photo.caption && (
+                  <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent">
+                    <p
+                      class="text-xs text-white/90 font-medium"
+                      data-cms-field={`${prefix}.photos.${idx}.caption`}
+                      data-cms-label={`Legenda Foto ${idx + 1}`}
+                    >{photo.caption}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style is:global>
+  .custom-team-section {
+    background-color: var(--color-bg);
+    padding: 64px 20px 96px 20px;
+  }
+  .custom-eyebrow {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--color-accent);
+    text-transform: uppercase;
+  }
+  .custom-title {
+    font-family: var(--font-heading);
+    font-size: clamp(48px, 7.5vw, 84px);
+    line-height: 0.92;
+    color: #f0f0f0;
+    text-transform: uppercase;
+  }
+  .custom-team-card-shell {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    padding: 3px;
+    transition: border-color 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .custom-team-card-shell:hover {
+    border-color: rgba(230, 192, 0, 0.2);
+  }
+  .custom-team-card-core {
+    background-color: #161616;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+  }
+  .custom-team-img-box {
+    aspect-ratio: 3 / 4;
+    width: 100%;
+    background-color: #111;
+  }
+  .custom-team-member-img {
+    filter: grayscale(30%) contrast(1.05);
+    transition: filter 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .custom-team-card-shell:hover .custom-team-member-img {
+    filter: grayscale(0%) contrast(1.1);
+  }
+  .custom-team-desc-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 24px 16px 12px 16px;
+    background: linear-gradient(to top, #161616 85%, transparent 100%);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1), transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+    pointer-events: none;
+    z-index: 20;
+  }
+  .custom-team-card-shell:hover .custom-team-desc-overlay {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .custom-team-desc-text {
+    font-family: var(--font-body);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+  .custom-team-info {
+    padding: 14px;
+    background-color: #161616;
+    overflow: hidden;
+  }
+  .custom-team-number {
+    position: absolute;
+    bottom: -12px;
+    right: -4px;
+    font-family: var(--font-heading);
+    font-size: 64px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.03);
+    pointer-events: none;
+  }
+  .custom-team-role {
+    font-family: var(--font-heading);
+    color: var(--color-accent);
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .custom-team-name {
+    font-family: var(--font-heading);
+    color: #fff;
+    font-size: 18px;
+    text-transform: uppercase;
+  }
+</style>

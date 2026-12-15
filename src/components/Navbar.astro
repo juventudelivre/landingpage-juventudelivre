@@ -2,14 +2,19 @@
 /* Navbar — Floating pill, detached from edges, glass morphism */
 import {
   DEFAULT_LANDING_CONTENT,
+  getResolvedNavLinks,
   type LandingNavbarConfig,
 } from "../data/landingDefaults";
 
 interface Props {
   config?: LandingNavbarConfig;
+  navLinks?: Array<{ label: string; href: string; external?: boolean }>;
 }
 
-const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
+const {
+  config = DEFAULT_LANDING_CONTENT.navbar,
+  navLinks = getResolvedNavLinks(DEFAULT_LANDING_CONTENT),
+} = Astro.props;
 ---
 
 <header class="nav-float" data-cms-section="navbar">
@@ -20,7 +25,7 @@ const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
     <!-- Logo -->
     <a
       href="#"
-      class="flex items-center group"
+      class="flex items-center group shrink-0"
       aria-label="Juventude Livre — Início"
     >
       <img
@@ -37,25 +42,22 @@ const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
     </a>
 
     <!-- Desktop links -->
-    <ul class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
-      <li>
-        <a href="#sobre" class="nav-link">Sobre Nós</a>
-      </li>
-      <li>
-        <a href="#valores" class="nav-link">Pilares</a>
-      </li>
-      <li>
-        <a href="#mesa-diretora" class="nav-link">Mesa Diretora</a>
-      </li>
-      <li>
-        <a href="#historia" class="nav-link">Nossa História</a>
-      </li>
-      <li>
-        <a href="#transparencia" class="nav-link">Transparência</a>
-      </li>
-      <li>
-        <a href="#contribua" class="nav-link">Contribua</a>
-      </li>
+    <ul
+      id="navbar-desktop-links"
+      class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium tracking-wide overflow-x-auto max-w-[680px] no-scrollbar"
+    >
+      {navLinks.map((item) => (
+        <li class="shrink-0">
+          <a
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noopener noreferrer" : undefined}
+            class="nav-link whitespace-nowrap"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
     </ul>
 
     <!-- CTA desktop — button-in-button pattern -->
@@ -64,7 +66,7 @@ const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
       data-cms-href="navbar.cta_link"
       target="_blank"
       rel="noopener noreferrer"
-      class="hidden md:inline-flex items-center gap-2 pl-5 pr-2 py-1.5 bg-accent text-bg font-semibold text-sm rounded-full hover:bg-accent-hover transition-all duration-500 active:scale-[0.97]"
+      class="hidden md:inline-flex items-center gap-2 pl-5 pr-2 py-1.5 bg-accent text-bg font-semibold text-sm rounded-full hover:bg-accent-hover transition-all duration-500 active:scale-[0.97] shrink-0"
       style="transition-timing-function: var(--ease-spring);"
     >
       <span data-cms-field="navbar.cta_text" data-cms-label="Texto Botão Navbar">{config.cta_text}</span>
@@ -114,12 +116,18 @@ const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
     class="md:hidden hidden flex-col items-center justify-center gap-8 absolute top-[calc(100%+0.5rem)] left-0 w-full rounded-2xl pb-10 pt-6 bg-bg/95 backdrop-blur-2xl border border-white/5"
     aria-hidden="true"
   >
-    <a href="#sobre" class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300">Sobre Nós</a>
-    <a href="#valores" class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300">Pilares</a>
-    <a href="#mesa-diretora" class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300">Mesa Diretora</a>
-    <a href="#historia" class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300">Nossa História</a>
-    <a href="#transparencia" class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300">Transparência</a>
-    <a href="#contribua" class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300">Contribua</a>
+    <div id="navbar-mobile-links" class="flex flex-col items-center gap-8">
+      {navLinks.map((item) => (
+        <a
+          href={item.href}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener noreferrer" : undefined}
+          class="text-2xl font-heading tracking-wide text-text-muted hover:text-accent transition-colors duration-300"
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
     <a
       href={config.cta_link}
       data-cms-href="navbar.cta_link"
@@ -162,13 +170,21 @@ const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
     }
   }
 
-  .nav-link {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  :global(.nav-link) {
     color: var(--color-text-muted);
     transition: color 0.3s var(--ease-spring);
     position: relative;
   }
 
-  .nav-link::after {
+  :global(.nav-link)::after {
     content: "";
     position: absolute;
     bottom: -4px;
@@ -180,11 +196,11 @@ const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
     transition: width 0.4s var(--ease-out-expo);
   }
 
-  .nav-link:hover {
+  :global(.nav-link):hover {
     color: var(--color-accent);
   }
 
-  .nav-link:hover::after {
+  :global(.nav-link):hover::after {
     width: 100%;
   }
 </style>
@@ -202,13 +218,13 @@ const { config = DEFAULT_LANDING_CONTENT.navbar } = Astro.props;
       menu.setAttribute("aria-hidden", String(isOpen));
     });
 
-    menu.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        toggle.setAttribute("aria-expanded", "false");
-        menu.classList.add("hidden");
-        menu.classList.remove("flex");
-        menu.setAttribute("aria-hidden", "true");
-      });
+    menu.addEventListener("click", (e) => {
+      const link = (e.target as HTMLElement | null)?.closest("a");
+      if (!link) return;
+      toggle.setAttribute("aria-expanded", "false");
+      menu.classList.add("hidden");
+      menu.classList.remove("flex");
+      menu.setAttribute("aria-hidden", "true");
     });
   }
 </script>

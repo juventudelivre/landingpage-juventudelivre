@@ -9,6 +9,7 @@ import History from "../components/History.astro";
 import NossaPresenca from "../components/NossaPresenca.astro";
 import Transparency from "../components/Transparency.astro";
 import Contribua from "../components/Contribua.astro";
+import CustomSectionRenderer from "../components/CustomSectionRenderer.astro";
 import {
   DEFAULT_LANDING_CONTENT,
   mergeLandingContent,
@@ -40,14 +41,24 @@ try {
 <Layout content={content}>
   <Hero config={content.hero} />
   <!-- This wrapper rises over the sticky hero as you scroll -->
-  <div class="relative z-10 bg-bg rounded-t-3xl shadow-[0_-20px_60px_rgba(0,0,0,0.6)]">
-    <About config={content.about} />
-    <Pilares config={content.pilares} mesa={content.mesa} />
-    <MesaDiretora config={content.mesa} />
-    <DiretoriaPlena config={content.plena} />
-    <History config={content.history} />
-    <NossaPresenca config={content.presence} />
-    <Transparency config={content.transparency} />
-    <Contribua config={content.contribua} />
+  <div
+    id="lp-sections-root"
+    class="relative z-10 bg-bg rounded-t-3xl shadow-[0_-20px_60px_rgba(0,0,0,0.6)]"
+  >
+    {content.sections.map((sec) => (
+      <div data-section-wrapper={sec.id} class={sec.visible ? "" : "hidden"}>
+        {sec.kind === "builtin" && sec.id === "about" && <About config={content.about} />}
+        {sec.kind === "builtin" && sec.id === "pilares" && <Pilares config={content.pilares} mesa={content.mesa} />}
+        {sec.kind === "builtin" && sec.id === "mesa" && <MesaDiretora config={content.mesa} />}
+        {sec.kind === "builtin" && sec.id === "plena" && <DiretoriaPlena config={content.plena} />}
+        {sec.kind === "builtin" && sec.id === "history" && <History config={content.history} />}
+        {sec.kind === "builtin" && sec.id === "presence" && <NossaPresenca config={content.presence} />}
+        {sec.kind === "builtin" && sec.id === "transparency" && <Transparency config={content.transparency} />}
+        {sec.kind === "builtin" && sec.id === "contribua" && <Contribua config={content.contribua} />}
+        {sec.kind === "custom" && content.custom_sections?.[sec.id] && (
+          <CustomSectionRenderer meta={sec} section={content.custom_sections[sec.id]} />
+        )}
+      </div>
+    ))}
   </div>
 </Layout>

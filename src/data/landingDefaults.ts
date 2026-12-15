@@ -4,11 +4,19 @@ export interface LandingSEOConfig {
   og_image: string
 }
 
+export interface NavExtraLink {
+  id: string
+  label: string
+  href: string
+  external?: boolean
+}
+
 export interface LandingNavbarConfig {
   logo_url: string
   cta_text: string
   cta_mobile_text: string
   cta_link: string
+  extra_links?: NavExtraLink[]
 }
 
 export interface LandingHeroConfig {
@@ -122,6 +130,7 @@ export interface LandingPresenceState {
   left: string
   top: string
   noInvert?: boolean
+  link?: string
 }
 
 export interface LandingPresenceConfig {
@@ -171,6 +180,61 @@ export interface LandingFooterConfig {
   email: string
 }
 
+export type BuiltinSectionId =
+  | "about"
+  | "pilares"
+  | "mesa"
+  | "plena"
+  | "history"
+  | "presence"
+  | "transparency"
+  | "contribua"
+
+export type CustomSectionType =
+  | "team"
+  | "text_image"
+  | "cards"
+  | "banner_cta"
+  | "gallery"
+
+export interface CustomSectionCard {
+  id: string
+  title: string
+  desc: string
+  img?: string
+}
+
+export interface CustomSectionPhoto {
+  id: string
+  img: string
+  caption: string
+}
+
+export interface CustomSection {
+  id: string
+  type: CustomSectionType
+  eyebrow: string
+  title_prefix: string
+  title_highlight: string
+  description: string
+  image?: string
+  image_side?: "left" | "right"
+  cta_text?: string
+  cta_link?: string
+  members?: LandingDirectorMember[]
+  cards?: CustomSectionCard[]
+  photos?: CustomSectionPhoto[]
+}
+
+export interface PageSectionItem {
+  id: string
+  kind: "builtin" | "custom"
+  anchor: string
+  label: string
+  visible: boolean
+  showInNav: boolean
+}
+
 export interface LandingContent {
   seo: LandingSEOConfig
   navbar: LandingNavbarConfig
@@ -184,36 +248,49 @@ export interface LandingContent {
   transparency: LandingTransparencyConfig
   contribua: LandingContribuaConfig
   footer: LandingFooterConfig
+  sections: PageSectionItem[]
+  custom_sections: Record<string, CustomSection>
 }
 
+export const DEFAULT_PAGE_SECTIONS: PageSectionItem[] = [
+  { id: "about", kind: "builtin", anchor: "sobre", label: "Sobre Nós", visible: true, showInNav: true },
+  { id: "pilares", kind: "builtin", anchor: "valores", label: "Pilares", visible: true, showInNav: true },
+  { id: "mesa", kind: "builtin", anchor: "mesa-diretora", label: "Mesa Diretora", visible: true, showInNav: true },
+  { id: "plena", kind: "builtin", anchor: "diretoria-plena", label: "Diretoria Plena", visible: true, showInNav: false },
+  { id: "history", kind: "builtin", anchor: "historia", label: "Nossa História", visible: true, showInNav: true },
+  { id: "presence", kind: "builtin", anchor: "presenca", label: "Presença", visible: true, showInNav: false },
+  { id: "transparency", kind: "builtin", anchor: "transparencia", label: "Transparência", visible: true, showInNav: true },
+  { id: "contribua", kind: "builtin", anchor: "contribua", label: "Contribua", visible: true, showInNav: true },
+]
+
 export const DEFAULT_PRESENCE_STATES: LandingPresenceState[] = [
-  { uf: "AC", name: "Acre", active: true, logo: "/assets/logos/Logo_Juventude_ACRE.webp", left: "7.9%", top: "35.3%" },
-  { uf: "AL", name: "Alagoas", active: true, logo: "/assets/logos/Logo_Juventude_AL.webp", left: "95.5%", top: "39.5%" },
-  { uf: "AM", name: "Amazonas", active: false, logo: "/logo-jl-branca.webp", left: "23.2%", top: "22.5%" },
-  { uf: "AP", name: "Amapá", active: false, logo: "/logo-jl-branca.webp", left: "55.2%", top: "9.0%" },
-  { uf: "BA", name: "Bahia", active: true, logo: "/assets/logos/Logo_Juventude_BA.webp", left: "83.4%", top: "46.2%" },
-  { uf: "CE", name: "Ceará", active: true, logo: "/assets/logos/Logo_Juventude_Livre_CE.webp", left: "87.0%", top: "22.0%" },
-  { uf: "DF", name: "Distrito Federal", active: true, logo: "/assets/logos/Logo_juventude_Livre_DF.webp", left: "67.3%", top: "50.8%" },
-  { uf: "ES", name: "Espírito Santo", active: false, logo: "/logo-jl-branca.webp", left: "85.0%", top: "61.2%" },
-  { uf: "GO", name: "Goiás", active: false, logo: "/logo-jl-branca.webp", left: "62.4%", top: "51.7%" },
-  { uf: "MA", name: "Maranhão", active: true, logo: "/assets/logos/Logo_Juventude_MA.webp", left: "72.9%", top: "26.6%" },
-  { uf: "MG", name: "Minas Gerais", active: true, logo: "/assets/logos/Logo_Juventude_Livre_MG.webp", left: "74.9%", top: "58.5%" },
-  { uf: "MS", name: "Mato Grosso do Sul", active: true, logo: "/assets/logos/Logo_Juventude_MS.webp", left: "49.5%", top: "63.9%" },
-  { uf: "MT", name: "Mato Grosso", active: false, logo: "/logo-jl-branca.webp", left: "46.9%", top: "45.7%" },
-  { uf: "PA", name: "Pará", active: true, logo: "/assets/logos/Logo_Juventude_Livre_PA.webp", left: "55.1%", top: "24.5%", noInvert: true },
-  { uf: "PB", name: "Paraíba", active: false, logo: "/logo-jl-branca.webp", left: "94.8%", top: "29.8%" },
-  { uf: "PE", name: "Pernambuco", active: true, logo: "/assets/logos/Logo_Juventude_Livre_PE.webp", left: "91.0%", top: "32.6%" },
-  { uf: "PI", name: "Piauí", active: false, logo: "/logo-jl-branca.webp", left: "78.6%", top: "29.2%" },
-  { uf: "PR", name: "Paraná", active: true, logo: "/assets/logos/Logo_Juventude_PR.webp", left: "58.8%", top: "74.0%" },
-  { uf: "RJ", name: "Rio de Janeiro", active: true, logo: "/assets/logos/Logo_Juventude_Livre_RJ.webp", left: "79.7%", top: "68.0%" },
-  { uf: "RN", name: "Rio Grande do Norte", active: true, logo: "/assets/logos/Logo_Juventude_Livre_RN.webp", left: "96.0%", top: "25.0%" },
-  { uf: "RO", name: "Rondônia", active: false, logo: "/logo-jl-branca.webp", left: "29.4%", top: "39.1%" },
-  { uf: "RR", name: "Roraima", active: false, logo: "/logo-jl-branca.webp", left: "31.4%", top: "8.0%" },
-  { uf: "RS", name: "Rio Grande do Sul", active: true, logo: "/assets/logos/Logo_Juventude_Livre_RS.webp", left: "52.3%", top: "89.7%" },
-  { uf: "SC", name: "Santa Catarina", active: true, logo: "/assets/logos/Logo_Juventude_Livre_SC.webp", left: "58.8%", top: "82.1%" },
-  { uf: "SE", name: "Sergipe", active: false, logo: "/logo-jl-branca.webp", left: "93.7%", top: "38.2%" },
-  { uf: "SP", name: "São Paulo", active: false, logo: "/logo-jl-branca.webp", left: "64.5%", top: "69.0%" },
-  { uf: "TO", name: "Tocantins", active: false, logo: "/logo-jl-branca.webp", left: "65.8%", top: "35.5%" },
+  { uf: "AC", name: "Acre", active: true, logo: "/assets/logos/Logo_Juventude_ACRE.webp", left: "7.9%", top: "35.3%", link: "" },
+  { uf: "AL", name: "Alagoas", active: true, logo: "/assets/logos/Logo_Juventude_AL.webp", left: "95.5%", top: "39.5%", link: "" },
+  { uf: "AM", name: "Amazonas", active: false, logo: "/logo-jl-branca.webp", left: "23.2%", top: "22.5%", link: "" },
+  { uf: "AP", name: "Amapá", active: false, logo: "/logo-jl-branca.webp", left: "55.2%", top: "9.0%", link: "" },
+  { uf: "BA", name: "Bahia", active: true, logo: "/assets/logos/Logo_Juventude_BA.webp", left: "83.4%", top: "46.2%", link: "" },
+  { uf: "CE", name: "Ceará", active: true, logo: "/assets/logos/Logo_Juventude_Livre_CE.webp", left: "87.0%", top: "22.0%", link: "" },
+  { uf: "DF", name: "Distrito Federal", active: true, logo: "/assets/logos/Logo_juventude_Livre_DF.webp", left: "67.3%", top: "50.8%", link: "" },
+  { uf: "ES", name: "Espírito Santo", active: false, logo: "/logo-jl-branca.webp", left: "85.0%", top: "61.2%", link: "" },
+  { uf: "GO", name: "Goiás", active: false, logo: "/logo-jl-branca.webp", left: "62.4%", top: "51.7%", link: "" },
+  { uf: "MA", name: "Maranhão", active: true, logo: "/assets/logos/Logo_Juventude_MA.webp", left: "72.9%", top: "26.6%", link: "" },
+  { uf: "MG", name: "Minas Gerais", active: true, logo: "/assets/logos/Logo_Juventude_Livre_MG.webp", left: "74.9%", top: "58.5%", link: "" },
+  { uf: "MS", name: "Mato Grosso do Sul", active: true, logo: "/assets/logos/Logo_Juventude_MS.webp", left: "49.5%", top: "63.9%", link: "" },
+  { uf: "MT", name: "Mato Grosso", active: false, logo: "/logo-jl-branca.webp", left: "46.9%", top: "45.7%", link: "" },
+  { uf: "PA", name: "Pará", active: true, logo: "/assets/logos/Logo_Juventude_Livre_PA.webp", left: "55.1%", top: "24.5%", noInvert: true, link: "" },
+  { uf: "PB", name: "Paraíba", active: false, logo: "/logo-jl-branca.webp", left: "94.8%", top: "29.8%", link: "" },
+  { uf: "PE", name: "Pernambuco", active: true, logo: "/assets/logos/Logo_Juventude_Livre_PE.webp", left: "91.0%", top: "32.6%", link: "" },
+  { uf: "PI", name: "Piauí", active: false, logo: "/logo-jl-branca.webp", left: "78.6%", top: "29.2%", link: "" },
+  { uf: "PR", name: "Paraná", active: true, logo: "/assets/logos/Logo_Juventude_PR.webp", left: "58.8%", top: "74.0%", link: "" },
+  { uf: "RJ", name: "Rio de Janeiro", active: true, logo: "/assets/logos/Logo_Juventude_Livre_RJ.webp", left: "79.7%", top: "68.0%", link: "" },
+  { uf: "RN", name: "Rio Grande do Norte", active: true, logo: "/assets/logos/Logo_Juventude_Livre_RN.webp", left: "96.0%", top: "25.0%", link: "" },
+  { uf: "RO", name: "Rondônia", active: false, logo: "/logo-jl-branca.webp", left: "29.4%", top: "39.1%", link: "" },
+  { uf: "RR", name: "Roraima", active: false, logo: "/logo-jl-branca.webp", left: "31.4%", top: "8.0%", link: "" },
+  { uf: "RS", name: "Rio Grande do Sul", active: true, logo: "/assets/logos/Logo_Juventude_Livre_RS.webp", left: "52.3%", top: "89.7%", link: "" },
+  { uf: "SC", name: "Santa Catarina", active: true, logo: "/assets/logos/Logo_Juventude_Livre_SC.webp", left: "58.8%", top: "82.1%", link: "" },
+  { uf: "SE", name: "Sergipe", active: false, logo: "/logo-jl-branca.webp", left: "93.7%", top: "38.2%", link: "" },
+  { uf: "SP", name: "São Paulo", active: false, logo: "/logo-jl-branca.webp", left: "64.5%", top: "69.0%", link: "" },
+  { uf: "TO", name: "Tocantins", active: false, logo: "/logo-jl-branca.webp", left: "65.8%", top: "35.5%", link: "" },
 ]
 
 export const DEFAULT_LANDING_CONTENT: LandingContent = {
@@ -228,6 +305,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     cta_text: "Junte-se",
     cta_mobile_text: "Junte-se a nós",
     cta_link: "https://gestao-juventudelivre.pages.dev/cadastro",
+    extra_links: [],
   },
   hero: {
     eyebrow: "Movimento Estudantil Liberal",
@@ -325,7 +403,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   mesa: {
     eyebrow: "GESTÃO 2025–2026",
     title_prefix: "MESA",
-    title_highlight: "DIRETORA",
+    title_highlight: "/ DIRETORA",
     gestao_subtitle: "Compromisso & Liderança",
     gestao_title: "A FORÇA DA MESA DIRETORA NA GESTÃO 2025–2026",
     gestao_p1:
@@ -376,7 +454,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   plena: {
     eyebrow: "GESTÃO 2025/2026",
     title_prefix: "DIRETORIA",
-    title_highlight: "PLENA",
+    title_highlight: "/ PLENA",
     description:
       "A Diretoria Plena é o corpo executivo responsável por operacionalizar as estratégias da Juventude Livre em todo o território nacional. Através de lideranças dedicadas, coordenamos a expansão nas escolas e universidades, garantindo a solidez da formação política, a eficiência operacional e o impacto da nossa comunicação na defesa incansável da liberdade.",
     members: [
@@ -497,6 +575,51 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     telegram: "",
     email: "",
   },
+  sections: DEFAULT_PAGE_SECTIONS,
+  custom_sections: {},
+}
+
+export function normalizeExternalUrl(raw?: string): string {
+  const s = String(raw || "").trim()
+  if (!s) return ""
+  if (s.startsWith("@")) {
+    return `https://instagram.com/${s.slice(1).replace(/^\/+/, "")}`
+  }
+  if (
+    s.startsWith("#") ||
+    s.startsWith("/") ||
+    /^mailto:/i.test(s) ||
+    /^tel:/i.test(s) ||
+    /^https?:\/\//i.test(s)
+  ) {
+    return s
+  }
+  return `https://${s}`
+}
+
+export function getResolvedNavLinks(
+  content: LandingContent
+): Array<{ label: string; href: string; external?: boolean }> {
+  const sectionLinks = (content.sections || [])
+    .filter((s) => s.visible && s.showInNav && s.label?.trim())
+    .map((s) => ({
+      label: s.label.trim(),
+      href: `#${s.anchor}`,
+      external: false,
+    }))
+
+  const extras = (content.navbar?.extra_links || [])
+    .filter((l) => l.label?.trim() && l.href?.trim())
+    .map((l) => {
+      const normalized = normalizeExternalUrl(l.href)
+      return {
+        label: l.label.trim(),
+        href: normalized,
+        external: l.external ?? /^https?:\/\//i.test(normalized),
+      }
+    })
+
+  return [...sectionLinks, ...extras]
 }
 
 export function mergeLandingContent(raw?: Partial<LandingContent> | null): LandingContent {
@@ -520,12 +643,63 @@ export function mergeLandingContent(raw?: Partial<LandingContent> | null): Landi
       logo: custom.logo || defState.logo,
       name: custom.name || defState.name,
       noInvert: typeof custom.noInvert === "boolean" ? custom.noInvert : defState.noInvert,
+      link: typeof custom.link === "string" ? custom.link : "",
     }
   })
 
+  const customSections: Record<string, CustomSection> =
+    raw.custom_sections && typeof raw.custom_sections === "object"
+      ? structuredClone(raw.custom_sections)
+      : {}
+
+  const builtinMap = new Map(DEFAULT_PAGE_SECTIONS.map((s) => [s.id, s]))
+  let mergedSections: PageSectionItem[]
+  if (Array.isArray(raw.sections) && raw.sections.length > 0) {
+    const seen = new Set<string>()
+    mergedSections = []
+    for (const item of raw.sections) {
+      if (!item || typeof item.id !== "string" || seen.has(item.id)) continue
+      if (item.kind === "custom") {
+        if (!customSections[item.id]) continue
+        seen.add(item.id)
+        mergedSections.push({
+          id: item.id,
+          kind: "custom",
+          anchor: item.anchor || item.id,
+          label: item.label || "Nova Seção",
+          visible: typeof item.visible === "boolean" ? item.visible : true,
+          showInNav: typeof item.showInNav === "boolean" ? item.showInNav : true,
+        })
+      } else {
+        const defBuiltin = builtinMap.get(item.id)
+        if (!defBuiltin) continue
+        seen.add(item.id)
+        mergedSections.push({
+          ...defBuiltin,
+          label: typeof item.label === "string" && item.label.trim() ? item.label : defBuiltin.label,
+          visible: typeof item.visible === "boolean" ? item.visible : defBuiltin.visible,
+          showInNav: typeof item.showInNav === "boolean" ? item.showInNav : defBuiltin.showInNav,
+        })
+      }
+    }
+    for (const defBuiltin of DEFAULT_PAGE_SECTIONS) {
+      if (!seen.has(defBuiltin.id)) {
+        mergedSections.push({ ...defBuiltin })
+      }
+    }
+  } else {
+    mergedSections = structuredClone(DEFAULT_PAGE_SECTIONS)
+  }
+
   return {
     seo: { ...d.seo, ...(raw.seo || {}) },
-    navbar: { ...d.navbar, ...(raw.navbar || {}) },
+    navbar: {
+      ...d.navbar,
+      ...(raw.navbar || {}),
+      extra_links: Array.isArray(raw.navbar?.extra_links)
+        ? raw.navbar!.extra_links
+        : [],
+    },
     hero: { ...d.hero, ...(raw.hero || {}) },
     about: {
       ...d.about,
@@ -587,6 +761,8 @@ export function mergeLandingContent(raw?: Partial<LandingContent> | null): Landi
     },
     contribua: { ...d.contribua, ...(raw.contribua || {}) },
     footer: { ...d.footer, ...(raw.footer || {}) },
+    sections: mergedSections,
+    custom_sections: customSections,
   }
 }
 
