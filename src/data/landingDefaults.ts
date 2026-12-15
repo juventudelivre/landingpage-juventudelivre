@@ -250,6 +250,7 @@ export interface LandingContent {
   footer: LandingFooterConfig
   sections: PageSectionItem[]
   custom_sections: Record<string, CustomSection>
+  deleted_sections?: string[]
 }
 
 export const DEFAULT_PAGE_SECTIONS: PageSectionItem[] = [
@@ -577,6 +578,7 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
   },
   sections: DEFAULT_PAGE_SECTIONS,
   custom_sections: {},
+  deleted_sections: [],
 }
 
 export function normalizeExternalUrl(raw?: string): string {
@@ -652,13 +654,22 @@ export function mergeLandingContent(raw?: Partial<LandingContent> | null): Landi
       ? structuredClone(raw.custom_sections)
       : {}
 
+  const deletedSections = Array.isArray(raw.deleted_sections)
+    ? Array.from(
+        new Set(
+          raw.deleted_sections.filter((id): id is string => typeof id === "string" && id.trim() !== "")
+        )
+      )
+    : []
+  const deletedSet = new Set(deletedSections)
+
   const builtinMap = new Map(DEFAULT_PAGE_SECTIONS.map((s) => [s.id, s]))
   let mergedSections: PageSectionItem[]
-  if (Array.isArray(raw.sections) && raw.sections.length > 0) {
+  if (Array.isArray(raw.sections) && (raw.sections.length > 0 || deletedSections.length > 0)) {
     const seen = new Set<string>()
     mergedSections = []
     for (const item of raw.sections) {
-      if (!item || typeof item.id !== "string" || seen.has(item.id)) continue
+      if (!item || typeof item.id !== "string" || seen.has(item.id) || deletedSet.has(item.id)) continue
       if (item.kind === "custom") {
         if (!customSections[item.id]) continue
         seen.add(item.id)
@@ -683,7 +694,7 @@ export function mergeLandingContent(raw?: Partial<LandingContent> | null): Landi
       }
     }
     for (const defBuiltin of DEFAULT_PAGE_SECTIONS) {
-      if (!seen.has(defBuiltin.id)) {
+      if (!seen.has(defBuiltin.id) && !deletedSet.has(defBuiltin.id)) {
         mergedSections.push({ ...defBuiltin })
       }
     }
@@ -763,6 +774,7 @@ export function mergeLandingContent(raw?: Partial<LandingContent> | null): Landi
     footer: { ...d.footer, ...(raw.footer || {}) },
     sections: mergedSections,
     custom_sections: customSections,
+    deleted_sections: deletedSections,
   }
 }
 

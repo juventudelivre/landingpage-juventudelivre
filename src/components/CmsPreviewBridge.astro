@@ -588,11 +588,15 @@
       const sections = content.sections || [];
       const activeIds = new Set(sections.map((s) => s.id));
 
-      // Remove stale custom sections
+      // Remove stale custom sections & hide deleted builtin sections
       root.querySelectorAll<HTMLElement>(":scope > [data-section-wrapper]").forEach((el) => {
         const id = el.getAttribute("data-section-wrapper") || "";
-        if (!activeIds.has(id) && id.startsWith("custom-")) {
-          el.remove();
+        if (!activeIds.has(id)) {
+          if (id.startsWith("custom-")) {
+            el.remove();
+          } else {
+            el.classList.add("hidden");
+          }
         }
       });
 
